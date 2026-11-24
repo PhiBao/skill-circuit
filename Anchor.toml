@@ -15,6 +15,3 @@ skill_circuit = "5oncRto5NmbaBswisNyFJhjjUjVCXtbB3nNzAtkBdtnA"
 
 [programs.devnet]
 skill_circuit = "5oncRto5NmbaBswisNyFJhjjUjVCXtbB3nNzAtkBdtnA"
-
-[scripts]
-test = "pnpm test:program"

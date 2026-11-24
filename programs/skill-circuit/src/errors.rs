@@ -1,0 +1,39 @@
+use anchor_lang::prelude::*;
+
+#[error_code]
+pub enum SkillCircuitError {
+    #[msg("Invalid cup state")]
+    InvalidCupState,
+    #[msg("Invalid course state")]
+    InvalidCourseState,
+    #[msg("Invalid run state")]
+    InvalidRunState,
+    #[msg("Unauthorized")]
+    Unauthorized,
+    #[msg("Invalid prize split")]
+    InvalidPrizeSplit,
+    #[msg("Cup has not opened")]
+    CupNotOpen,
+    #[msg("Cup has ended")]
+    CupEnded,
+    #[msg("Attempt limit reached")]
+    AttemptLimitReached,
+    #[msg("Invalid session signer")]
+    InvalidSessionSigner,
+    #[msg("Invalid batch")]
+    InvalidBatch,
+    #[msg("Run is not finalized")]
+    RunNotFinalized,
+    #[msg("Run is not settled")]
+    RunNotSettled,
+    #[msg("Already claimed")]
+    AlreadyClaimed,
+    #[msg("Not a winner")]
+    NotAWinner,
+    #[msg("Claim window is still open")]
+    ClaimWindowOpen,
+    #[msg("Invalid VRF callback")]
+    InvalidVrfCallback,
+    #[msg("Account too large")]
+    AccountTooLarge,
+}

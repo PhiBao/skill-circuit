@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:program": "anchor test"
+    "test:program": "bash scripts/test-program.sh"
   },
   "dependencies": {
     "@magicblock-labs/ephemeral-rollups-sdk": "0.18.0",

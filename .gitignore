@@ -8,6 +8,10 @@ out/
 
 # Rust / Anchor
 target/
+test-ledger/
+
+# TypeScript
+*.tsbuildinfo
 
 # Environment (keep only the example)
 .env
