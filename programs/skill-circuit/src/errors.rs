@@ -36,4 +36,6 @@ pub enum SkillCircuitError {
     InvalidVrfCallback,
     #[msg("Account too large")]
     AccountTooLarge,
+    #[msg("Invalid cup schedule")]
+    InvalidCupSchedule,
 }
