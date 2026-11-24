@@ -13,6 +13,8 @@ if [[ ! -f "$WALLET" ]]; then
   solana-keygen new --no-bip39-passphrase --silent --outfile "$WALLET" >/dev/null
 fi
 
+anchor build >/dev/null
+
 solana-test-validator --reset --quiet >"$VALIDATOR_LOG" 2>&1 &
 VALIDATOR_PID=$!
 cleanup() {

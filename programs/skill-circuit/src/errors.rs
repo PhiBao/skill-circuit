@@ -38,4 +38,10 @@ pub enum SkillCircuitError {
     AccountTooLarge,
     #[msg("Invalid cup schedule")]
     InvalidCupSchedule,
+    #[msg("Insufficient funds")]
+    InsufficientFunds,
+    #[msg("Cup has not started")]
+    CupNotStarted,
+    #[msg("Cup has not ended")]
+    CupNotEnded,
 }

@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
-use anchor_spl::token::{Mint, Token, TokenAccount};
+use anchor_spl::token::{self, Mint, Token, TokenAccount};
 use ephemeral_rollups_sdk::anchor::{vrf, vrf_callback};
 
 pub mod errors;
@@ -74,6 +74,97 @@ pub mod skill_circuit {
         )?;
         course::create(&mut ctx.accounts.course, cup_key, ctx.bumps.course);
         Ok(())
+    }
+
+    pub fn fund_cup(ctx: Context<FundCup>) -> Result<()> {
+        let prize_total = ctx.accounts.cup.prize_total;
+        cup::fund(
+            &mut ctx.accounts.cup,
+            ctx.accounts.sponsor.key(),
+            ctx.accounts.sponsor_token_account.amount,
+        )?;
+
+        token::transfer(
+            CpiContext::new(
+                ctx.accounts.token_program.key(),
+                token::Transfer {
+                    from: ctx.accounts.sponsor_token_account.to_account_info(),
+                    to: ctx.accounts.vault.to_account_info(),
+                    authority: ctx.accounts.sponsor.to_account_info(),
+                },
+            ),
+            prize_total,
+        )
+    }
+
+    pub fn open_cup(ctx: Context<OpenCup>) -> Result<()> {
+        cup::open(
+            &mut ctx.accounts.cup,
+            &ctx.accounts.course,
+            ctx.accounts.sponsor.key(),
+            Clock::get()?.unix_timestamp,
+        )
+    }
+
+    pub fn close_cup(ctx: Context<CloseCup>) -> Result<()> {
+        cup::close(&mut ctx.accounts.cup, Clock::get()?.unix_timestamp)
+    }
+
+    pub fn cancel_cup(ctx: Context<CancelCup>) -> Result<()> {
+        let refund = cup::cancel(
+            &mut ctx.accounts.cup,
+            ctx.accounts.sponsor.key(),
+            ctx.accounts.vault.amount,
+        )?;
+        if refund == 0 {
+            return Ok(());
+        }
+
+        let sponsor = ctx.accounts.cup.sponsor;
+        let nonce = ctx.accounts.cup.nonce.to_le_bytes();
+        let bump = [ctx.accounts.cup.bump];
+        let signer_seeds = &[CUP_SEED, sponsor.as_ref(), nonce.as_ref(), bump.as_ref()];
+        token::transfer(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.key(),
+                token::Transfer {
+                    from: ctx.accounts.vault.to_account_info(),
+                    to: ctx.accounts.sponsor_token_account.to_account_info(),
+                    authority: ctx.accounts.cup.to_account_info(),
+                },
+                &[signer_seeds],
+            ),
+            refund,
+        )
+    }
+
+    pub fn reclaim_unclaimed(ctx: Context<ReclaimUnclaimed>) -> Result<()> {
+        let remainder = cup::reclaim(
+            &mut ctx.accounts.cup,
+            ctx.accounts.sponsor.key(),
+            Clock::get()?.unix_timestamp,
+            ctx.accounts.vault.amount,
+        )?;
+        if remainder == 0 {
+            return Ok(());
+        }
+
+        let sponsor = ctx.accounts.cup.sponsor;
+        let nonce = ctx.accounts.cup.nonce.to_le_bytes();
+        let bump = [ctx.accounts.cup.bump];
+        let signer_seeds = &[CUP_SEED, sponsor.as_ref(), nonce.as_ref(), bump.as_ref()];
+        token::transfer(
+            CpiContext::new_with_signer(
+                ctx.accounts.token_program.key(),
+                token::Transfer {
+                    from: ctx.accounts.vault.to_account_info(),
+                    to: ctx.accounts.sponsor_token_account.to_account_info(),
+                    authority: ctx.accounts.cup.to_account_info(),
+                },
+                &[signer_seeds],
+            ),
+            remainder,
+        )
     }
 
     pub fn request_course_seed(ctx: Context<RequestCourseSeed>) -> Result<()> {
@@ -191,6 +282,92 @@ pub struct CreateCup<'info> {
     pub vault: Account<'info, TokenAccount>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct FundCup<'info> {
+    #[account(mut)]
+    pub sponsor: Signer<'info>,
+    #[account(has_one = usdc_mint)]
+    pub config: Account<'info, Config>,
+    pub usdc_mint: Account<'info, Mint>,
+    #[account(mut, has_one = sponsor)]
+    pub cup: Account<'info, Cup>,
+    #[account(mut, token::mint = usdc_mint, token::authority = sponsor)]
+    pub sponsor_token_account: Account<'info, TokenAccount>,
+    #[account(
+        mut,
+        seeds = [VAULT_SEED, cup.key().as_ref()],
+        bump,
+        token::mint = usdc_mint,
+        token::authority = cup
+    )]
+    pub vault: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
+pub struct OpenCup<'info> {
+    #[account(mut)]
+    pub sponsor: Signer<'info>,
+    #[account(mut, has_one = sponsor)]
+    pub cup: Account<'info, Cup>,
+    #[account(
+        seeds = [COURSE_SEED, cup.key().as_ref()],
+        bump,
+        constraint = course.cup == cup.key() @ SkillCircuitError::InvalidCourseState
+    )]
+    pub course: Account<'info, Course>,
+}
+
+#[derive(Accounts)]
+pub struct CloseCup<'info> {
+    #[account(mut)]
+    pub cup: Account<'info, Cup>,
+}
+
+#[derive(Accounts)]
+pub struct CancelCup<'info> {
+    #[account(mut)]
+    pub sponsor: Signer<'info>,
+    #[account(has_one = usdc_mint)]
+    pub config: Account<'info, Config>,
+    pub usdc_mint: Account<'info, Mint>,
+    #[account(mut, has_one = sponsor)]
+    pub cup: Account<'info, Cup>,
+    #[account(mut, token::mint = usdc_mint, token::authority = sponsor)]
+    pub sponsor_token_account: Account<'info, TokenAccount>,
+    #[account(
+        mut,
+        seeds = [VAULT_SEED, cup.key().as_ref()],
+        bump,
+        token::mint = usdc_mint,
+        token::authority = cup
+    )]
+    pub vault: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
+pub struct ReclaimUnclaimed<'info> {
+    #[account(mut)]
+    pub sponsor: Signer<'info>,
+    #[account(has_one = usdc_mint)]
+    pub config: Account<'info, Config>,
+    pub usdc_mint: Account<'info, Mint>,
+    #[account(mut, has_one = sponsor)]
+    pub cup: Account<'info, Cup>,
+    #[account(mut, token::mint = usdc_mint, token::authority = sponsor)]
+    pub sponsor_token_account: Account<'info, TokenAccount>,
+    #[account(
+        mut,
+        seeds = [VAULT_SEED, cup.key().as_ref()],
+        bump,
+        token::mint = usdc_mint,
+        token::authority = cup
+    )]
+    pub vault: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
 }
 
 #[vrf]
