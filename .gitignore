@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+
+# Rust / Anchor
+target/
+
+# Environment (keep only the example)
+.env
+.env.*
+!.env.example
+
+# Keys and local state
+keypairs/
+*.keypair.json
+.anchor/
+.vercel/
+
+# OS / editor
+.DS_Store
+*.log
