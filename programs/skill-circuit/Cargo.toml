@@ -1,0 +1,15 @@
+[package]
+name = "skill-circuit"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "skill_circuit"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+anchor-lang = "=1.0.2"
+anchor-spl = "=1.0.2"
+
+[features]
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]

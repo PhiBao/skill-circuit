@@ -1,0 +1,29 @@
+:root {
+  --asphalt: #111417;
+  --board: #1b1f23;
+  --timing-white: #f5f4ec;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--asphalt);
+  color: var(--timing-white);
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 4rem 1rem;
+}
+
+h1 {
+  font-family: "SF Compact", "Roboto Condensed", system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
