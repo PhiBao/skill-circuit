@@ -18,6 +18,8 @@ pub enum SkillCircuitError {
     CupEnded,
     #[msg("Attempt limit reached")]
     AttemptLimitReached,
+    #[msg("Rating requirement not met")]
+    RatingTooLow,
     #[msg("Invalid session signer")]
     InvalidSessionSigner,
     #[msg("Invalid batch")]

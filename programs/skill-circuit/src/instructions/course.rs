@@ -2,7 +2,9 @@ use anchor_lang::prelude::*;
 use anchor_lang::solana_program::instruction::Instruction;
 use ephemeral_rollups_sdk::vrf::{
     consts::{program_identity_pubkey, scoped_vrf_identity_const},
-    instructions::{create_request_randomness_ix_const, RequestRandomnessParams},
+    instructions::{
+        create_request_high_priority_scoped_randomness_ix_const, RequestRandomnessParams,
+    },
     types::SerializableAccountMeta,
 };
 use sha2::{Digest, Sha256};
@@ -62,23 +64,16 @@ pub fn build_request_ix(
         oracle_queue,
         callback_program_id: crate::ID,
         callback_discriminator: crate::instruction::VrfCallback::DISCRIMINATOR.to_vec(),
-        accounts_metas: Some(vec![
-            SerializableAccountMeta {
-                pubkey: cup,
-                is_signer: false,
-                is_writable: false,
-            },
-            SerializableAccountMeta {
-                pubkey: course,
-                is_signer: false,
-                is_writable: true,
-            },
-        ]),
+        accounts_metas: Some(vec![SerializableAccountMeta {
+            pubkey: course,
+            is_signer: false,
+            is_writable: true,
+        }]),
         caller_seed: request_reference.to_bytes(),
         callback_args: Some(callback_args),
     };
 
-    create_request_randomness_ix_const(params, PROGRAM_IDENTITY)
+    create_request_high_priority_scoped_randomness_ix_const(params, PROGRAM_IDENTITY)
 }
 
 pub fn apply_callback(
@@ -152,9 +147,9 @@ mod tests {
         let ix = build_request_ix(payer, queue, cup, course, request);
 
         assert_eq!(ix.program_id, VRF_PROGRAM_ID);
-        // The const builder selects regular priority; #[vrf] promotes this to
-        // scoped high-priority (discriminator 11) when it invokes the request.
-        assert_eq!(ix.data[0], 10);
+        // The const builder and #[vrf] both select scoped high priority so the
+        // authenticated callback has enough compute to complete.
+        assert_eq!(ix.data[0], 11);
         assert_eq!(ix.accounts.len(), 5);
         assert_eq!(ix.accounts[0].pubkey, payer);
         assert!(ix.accounts[0].is_signer && ix.accounts[0].is_writable);
@@ -175,18 +170,11 @@ mod tests {
         assert_eq!(params.caller_seed, request.to_bytes());
         assert_eq!(
             params.callback_accounts_metas,
-            vec![
-                SerializableAccountMeta {
-                    pubkey: cup,
-                    is_signer: false,
-                    is_writable: false,
-                },
-                SerializableAccountMeta {
-                    pubkey: course,
-                    is_signer: false,
-                    is_writable: true,
-                },
-            ]
+            vec![SerializableAccountMeta {
+                pubkey: course,
+                is_signer: false,
+                is_writable: true,
+            }]
         );
         let mut expected_args = Vec::new();
         expected_args.extend_from_slice(cup.as_ref());

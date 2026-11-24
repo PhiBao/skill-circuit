@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-export PATH="/home/kiter/.local/node24/bin:/home/kiter/.local/anchor/bin:$HOME/.local/share/solana/install/active_release/bin:$PATH"
+export PATH="${NODE_BIN:-$HOME/.local/node24/bin}:${ANCHOR_BIN:-$HOME/.local/anchor/bin}:${SOLANA_BIN:-$HOME/.local/share/solana/install/active_release/bin}:$PATH"
 
 TEST_PATH="${1:-tests}"
 WALLET="/tmp/opencode/skill-circuit-test-wallet.json"

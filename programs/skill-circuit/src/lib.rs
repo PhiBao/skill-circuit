@@ -1,17 +1,19 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 use anchor_spl::token::{self, Mint, Token, TokenAccount};
-use ephemeral_rollups_sdk::anchor::{vrf, vrf_callback};
+use ephemeral_rollups_sdk::anchor::{delegate, vrf, vrf_callback};
+use ephemeral_rollups_sdk::cpi::DelegateConfig;
+use session_keys::SessionToken;
 
 pub mod errors;
 pub mod game;
 pub mod instructions;
 pub mod state;
 
-use instructions::{config, course, cup, profile};
+use instructions::{config, course, cup, profile, run};
 use state::{
-    Config, Course, Cup, CupLeaderboard, PlayerProfile, CONFIG_SEED, COURSE_SEED, CUP_SEED,
-    LEADERBOARD_SEED, PROFILE_SEED, VAULT_SEED,
+    Config, Course, Cup, CupLeaderboard, PlayerCupEntry, PlayerProfile, Run, CONFIG_SEED,
+    COURSE_SEED, CUP_SEED, ENTRY_SEED, LEADERBOARD_SEED, PROFILE_SEED, RUN_SEED, VAULT_SEED,
 };
 
 use crate::errors::SkillCircuitError;
@@ -44,6 +46,90 @@ pub mod skill_circuit {
             ctx.accounts.wallet.key(),
             ctx.bumps.profile,
         )
+    }
+
+    pub fn start_run(ctx: Context<StartRun>, attempt: u8) -> Result<()> {
+        run::validate_session(
+            &ctx.accounts.session_token,
+            &ctx.accounts.session_signer,
+            ctx.accounts.wallet.key(),
+        )?;
+        run::start(
+            &mut ctx.accounts.entry,
+            &mut ctx.accounts.run,
+            &ctx.accounts.profile,
+            &ctx.accounts.cup,
+            &ctx.accounts.course,
+            ctx.accounts.wallet.key(),
+            ctx.accounts.cup.key(),
+            attempt,
+            ctx.accounts.session_signer.key(),
+            ctx.accounts.session_token.key(),
+            Clock::get()?.unix_timestamp,
+            Clock::get()?.slot,
+            ctx.bumps.entry,
+            ctx.bumps.run,
+        )
+    }
+
+    pub fn delegate_run(ctx: Context<DelegateRun>, attempt: u8) -> Result<()> {
+        require_keys_eq!(
+            *ctx.accounts.run.owner,
+            crate::ID,
+            SkillCircuitError::InvalidRunState
+        );
+        let mut run_account = {
+            let data = ctx.accounts.run.try_borrow_data()?;
+            require!(
+                data.len() >= 8 + Run::INIT_SPACE && &data[..8] == Run::DISCRIMINATOR,
+                SkillCircuitError::InvalidRunState
+            );
+            Run::deserialize(&mut &data[8..])?
+        };
+        require_keys_eq!(
+            run_account.cup,
+            ctx.accounts.cup.key(),
+            SkillCircuitError::InvalidRunState
+        );
+        require_keys_eq!(
+            run_account.player,
+            ctx.accounts.player.key(),
+            SkillCircuitError::InvalidRunState
+        );
+        require!(
+            run_account.attempt == attempt,
+            SkillCircuitError::InvalidRunState
+        );
+        run::authorize_run_signer(
+            &run_account,
+            ctx.accounts.session_token.as_ref(),
+            &ctx.accounts.payer,
+        )?;
+        run::mark_delegated(&mut run_account)?;
+        {
+            let mut data = ctx.accounts.run.try_borrow_mut_data()?;
+            run_account.serialize(&mut &mut data[8..])?;
+        }
+
+        let validator = ctx.accounts.config.er_validator;
+        let cup_key = ctx.accounts.cup.key();
+        let player_key = ctx.accounts.player.key();
+        let attempt_seed = [attempt];
+        let signer_seeds: &[&[u8]] = &[
+            RUN_SEED,
+            cup_key.as_ref(),
+            player_key.as_ref(),
+            &attempt_seed,
+        ];
+        ctx.accounts.delegate_run(
+            &ctx.accounts.payer,
+            signer_seeds,
+            DelegateConfig {
+                validator: Some(validator),
+                ..Default::default()
+            },
+        )?;
+        Ok(())
     }
 
     pub fn create_cup(
@@ -198,14 +284,42 @@ pub mod skill_circuit {
         cup: Pubkey,
         request_reference: Pubkey,
     ) -> Result<()> {
-        course::apply_callback(
-            &mut ctx.accounts.course,
+        require_keys_eq!(
+            ctx.accounts.vrf_program_identity.key(),
+            course::SCOPED_VRF_IDENTITY,
+            SkillCircuitError::InvalidVrfCallback
+        );
+        require!(
+            ctx.accounts.vrf_program_identity.is_signer,
+            SkillCircuitError::InvalidVrfCallback
+        );
+        require_keys_eq!(
+            *ctx.accounts.course.owner,
+            crate::ID,
+            SkillCircuitError::InvalidVrfCallback
+        );
+
+        let mut course_account = {
+            let data = ctx.accounts.course.try_borrow_data()?;
+            require!(
+                data.len() >= 8 + Course::INIT_SPACE && &data[..8] == Course::DISCRIMINATOR,
+                SkillCircuitError::InvalidCourseState
+            );
+            Course::deserialize(&mut &data[8..])?
+        };
+        let result = course::apply_callback(
+            &mut course_account,
             ctx.accounts.vrf_program_identity.key(),
             cup,
             request_reference,
             randomness,
             Clock::get()?.slot,
-        )
+        );
+        if result.is_ok() {
+            let mut data = ctx.accounts.course.try_borrow_mut_data()?;
+            course_account.serialize(&mut &mut data[8..])?;
+        }
+        result
     }
 }
 
@@ -237,6 +351,67 @@ pub struct CreateProfile<'info> {
     )]
     pub profile: Account<'info, PlayerProfile>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+#[instruction(attempt: u8)]
+pub struct StartRun<'info> {
+    #[account(mut)]
+    pub wallet: Signer<'info>,
+    pub session_signer: Signer<'info>,
+    pub session_token: Account<'info, SessionToken>,
+    #[account(
+        seeds = [PROFILE_SEED, wallet.key().as_ref()],
+        bump,
+        has_one = wallet
+    )]
+    pub profile: Account<'info, PlayerProfile>,
+    pub cup: Account<'info, Cup>,
+    #[account(
+        seeds = [COURSE_SEED, cup.key().as_ref()],
+        bump,
+        constraint = course.cup == cup.key() @ SkillCircuitError::InvalidCourseState
+    )]
+    pub course: Account<'info, Course>,
+    #[account(
+        init_if_needed,
+        payer = wallet,
+        space = 8 + PlayerCupEntry::INIT_SPACE,
+        seeds = [ENTRY_SEED, cup.key().as_ref(), wallet.key().as_ref()],
+        bump
+    )]
+    pub entry: Account<'info, PlayerCupEntry>,
+    #[account(
+        init,
+        payer = wallet,
+        space = 8 + Run::INIT_SPACE,
+        seeds = [RUN_SEED, cup.key().as_ref(), wallet.key().as_ref(), &[attempt]],
+        bump
+    )]
+    pub run: Account<'info, Run>,
+    pub system_program: Program<'info, System>,
+}
+
+#[delegate]
+#[derive(Accounts)]
+#[instruction(attempt: u8)]
+pub struct DelegateRun<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump)]
+    pub config: Account<'info, Config>,
+    pub cup: Account<'info, Cup>,
+    /// CHECK: PDA seed input; the deserialized Run is checked against this key.
+    pub player: UncheckedAccount<'info>,
+    /// CHECK: The only account delegated; loaded as Run before the SDK CPI.
+    #[account(
+        mut,
+        del,
+        seeds = [RUN_SEED, cup.key().as_ref(), player.key().as_ref(), &[attempt]],
+        bump
+    )]
+    pub run: UncheckedAccount<'info>,
+    pub session_token: Option<Account<'info, SessionToken>>,
 }
 
 #[derive(Accounts)]
@@ -392,12 +567,9 @@ pub struct RequestCourseSeed<'info> {
 #[vrf_callback]
 #[derive(Accounts)]
 pub struct VrfCallback<'info> {
-    pub cup: Account<'info, Cup>,
-    #[account(
-        mut,
-        seeds = [COURSE_SEED, cup.key().as_ref()],
-        bump,
-        constraint = course.cup == cup.key() @ SkillCircuitError::InvalidVrfCallback
-    )]
-    pub course: Account<'info, Course>,
+    /// CHECK: Authenticated explicitly against the scoped VRF identity.
+    pub vrf_program_identity: UncheckedAccount<'info>,
+    /// CHECK: Course owner, discriminator, and data are validated in the handler.
+    #[account(mut)]
+    pub course: UncheckedAccount<'info>,
 }
