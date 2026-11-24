@@ -615,7 +615,7 @@
         "orbs": 78,
         "collisions": 0,
         "collisionTicks": [],
-        "checkpoint": "044015d4c74318e455d72158f24324d800344eb03cbc2978adabef92895e6c5e"
+        "checkpoint": "494f1f7ee5484b4a2329344b58cbd86a5c949d079ea9ecfc98e93011948602f8"
       }
     },
     {
@@ -1236,7 +1236,7 @@
           29,
           59
         ],
-        "checkpoint": "3a5bb77653f600671c60aaedc361adc0f12350e78abda2ceda55dfbcc248c012"
+        "checkpoint": "ff89471468907fee2d11cb1e00987f90c3b4c332e68bd6fa3c8690129a3bd993"
       }
     },
     {
@@ -1857,7 +1857,7 @@
           107,
           161
         ],
-        "checkpoint": "7242b6f2e1a9116011ec903eac07dbcdc6439843b04b09cece64d6142f7ae597"
+        "checkpoint": "5253f23fa8d22ead213d92c9c0c1cda9fd32e6d49df4eca8b8e3fd2e25cc355e"
       }
     },
     {
@@ -2476,7 +2476,7 @@
         "collisionTicks": [
           23
         ],
-        "checkpoint": "0a8d6d5ef97a6111cf7804df10ec2e7bd172d9d1b801e65ab0fdd5407ccb1342"
+        "checkpoint": "c3f1799d71df34b4604ca5615f04fa97bd03c5d9d4ce7c160d70e25d5b486444"
       }
     },
     {
@@ -3097,7 +3097,7 @@
           59,
           89
         ],
-        "checkpoint": "0b013044a738d3e3f872aeaa0e0a508909d645201a0e7422697ddddedcba2e89"
+        "checkpoint": "9d46a51273628837457ced384d10f02ff10fe41add37cbec0532b0f51d302f28"
       }
     },
     {
@@ -3714,7 +3714,7 @@
         "orbs": 65,
         "collisions": 0,
         "collisionTicks": [],
-        "checkpoint": "40eb44495ede899662d261b634f2f8ce7ab86f0f2141d9ddb9f3cb9e9418baae"
+        "checkpoint": "a14adce159d296da6bf572a472f25f1a98e63447137123695e542e240132de35"
       }
     }
   ]

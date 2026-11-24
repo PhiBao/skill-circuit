@@ -1,5 +1,7 @@
 use anchor_lang::prelude::*;
 
+pub mod game;
+
 declare_id!("5oncRto5NmbaBswisNyFJhjjUjVCXtbB3nNzAtkBdtnA");
 
 #[program]
