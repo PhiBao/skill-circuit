@@ -11,7 +11,7 @@ pub mod game;
 pub mod instructions;
 pub mod state;
 
-use instructions::{config, course, cup, profile, run, settle};
+use instructions::{claim, config, course, cup, profile, run, settle, vault};
 use state::{
     Config, Course, Cup, CupLeaderboard, PlayerCupEntry, PlayerProfile, Run, CONFIG_SEED,
     COURSE_SEED, CUP_SEED, ENTRY_SEED, LEADERBOARD_SEED, PROFILE_SEED, RUN_SEED, VAULT_SEED,
@@ -253,6 +253,24 @@ pub mod skill_circuit {
         cup::close(&mut ctx.accounts.cup, Clock::get()?.unix_timestamp)
     }
 
+    pub fn claim_prize(ctx: Context<ClaimPrize>) -> Result<()> {
+        let amount = claim::apply(
+            &ctx.accounts.cup,
+            &mut ctx.accounts.leaderboard,
+            &mut ctx.accounts.profile,
+            ctx.accounts.cup.key(),
+            ctx.accounts.wallet.key(),
+            Clock::get()?.unix_timestamp,
+        )?;
+        vault::transfer(
+            &ctx.accounts.token_program,
+            &ctx.accounts.vault,
+            &ctx.accounts.winner_token_account,
+            &ctx.accounts.cup,
+            amount,
+        )
+    }
+
     pub fn cancel_cup(ctx: Context<CancelCup>) -> Result<()> {
         let refund = cup::cancel(
             &mut ctx.accounts.cup,
@@ -263,20 +281,11 @@ pub mod skill_circuit {
             return Ok(());
         }
 
-        let sponsor = ctx.accounts.cup.sponsor;
-        let nonce = ctx.accounts.cup.nonce.to_le_bytes();
-        let bump = [ctx.accounts.cup.bump];
-        let signer_seeds = &[CUP_SEED, sponsor.as_ref(), nonce.as_ref(), bump.as_ref()];
-        token::transfer(
-            CpiContext::new_with_signer(
-                ctx.accounts.token_program.key(),
-                token::Transfer {
-                    from: ctx.accounts.vault.to_account_info(),
-                    to: ctx.accounts.sponsor_token_account.to_account_info(),
-                    authority: ctx.accounts.cup.to_account_info(),
-                },
-                &[signer_seeds],
-            ),
+        vault::transfer(
+            &ctx.accounts.token_program,
+            &ctx.accounts.vault,
+            &ctx.accounts.sponsor_token_account,
+            &ctx.accounts.cup,
             refund,
         )
     }
@@ -292,20 +301,11 @@ pub mod skill_circuit {
             return Ok(());
         }
 
-        let sponsor = ctx.accounts.cup.sponsor;
-        let nonce = ctx.accounts.cup.nonce.to_le_bytes();
-        let bump = [ctx.accounts.cup.bump];
-        let signer_seeds = &[CUP_SEED, sponsor.as_ref(), nonce.as_ref(), bump.as_ref()];
-        token::transfer(
-            CpiContext::new_with_signer(
-                ctx.accounts.token_program.key(),
-                token::Transfer {
-                    from: ctx.accounts.vault.to_account_info(),
-                    to: ctx.accounts.sponsor_token_account.to_account_info(),
-                    authority: ctx.accounts.cup.to_account_info(),
-                },
-                &[signer_seeds],
-            ),
+        vault::transfer(
+            &ctx.accounts.token_program,
+            &ctx.accounts.vault,
+            &ctx.accounts.sponsor_token_account,
+            &ctx.accounts.cup,
             remainder,
         )
     }
@@ -615,6 +615,53 @@ pub struct OpenCup<'info> {
 pub struct CloseCup<'info> {
     #[account(mut)]
     pub cup: Account<'info, Cup>,
+}
+
+#[derive(Accounts)]
+pub struct ClaimPrize<'info> {
+    /// Only the winner wallet can sign. No session token or session signer is
+    /// accepted by this instruction.
+    #[account(mut)]
+    pub wallet: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [PROFILE_SEED, wallet.key().as_ref()],
+        bump,
+        has_one = wallet
+    )]
+    pub profile: Account<'info, PlayerProfile>,
+    #[account(
+        seeds = [CUP_SEED, cup.sponsor.as_ref(), &cup.nonce.to_le_bytes()],
+        bump
+    )]
+    pub cup: Account<'info, Cup>,
+    /// Boxed so Anchor's generated account frame stays below the Solana stack limit.
+    #[account(
+        mut,
+        seeds = [LEADERBOARD_SEED, cup.key().as_ref()],
+        bump,
+        constraint = leaderboard.cup == cup.key() @ SkillCircuitError::InvalidRunState
+    )]
+    pub leaderboard: Box<Account<'info, CupLeaderboard>>,
+    pub usdc_mint: Account<'info, Mint>,
+    #[account(
+        mut,
+        seeds = [VAULT_SEED, cup.key().as_ref()],
+        bump,
+        token::mint = usdc_mint,
+        token::authority = cup
+    )]
+    pub vault: Account<'info, TokenAccount>,
+    /// The destination is the winner's canonical associated token account, not
+    /// a caller-supplied authority or token account.
+    #[account(
+        mut,
+        associated_token::mint = usdc_mint,
+        associated_token::authority = wallet,
+        associated_token::token_program = token_program
+    )]
+    pub winner_token_account: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
 }
 
 #[derive(Accounts)]

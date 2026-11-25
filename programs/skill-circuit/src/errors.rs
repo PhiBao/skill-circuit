@@ -56,4 +56,8 @@ pub enum SkillCircuitError {
     RunFinished,
     #[msg("Run is not finished")]
     RunNotFinished,
+    #[msg("Claim deadline has passed")]
+    ClaimWindowClosed,
+    #[msg("Arithmetic overflow")]
+    ArithmeticOverflow,
 }
