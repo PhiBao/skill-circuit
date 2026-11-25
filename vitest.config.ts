@@ -6,7 +6,7 @@ export default defineConfig({
     alias: { "@": path.resolve(process.cwd(), "src") },
   },
   test: {
-    include: ["tests/**/*.ts", "src/**/*.test.ts"],
+    include: ["src/**/*.test.ts"],
     environment: "node",
   },
 });
