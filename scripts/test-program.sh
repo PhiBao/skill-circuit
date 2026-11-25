@@ -5,13 +5,27 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 export PATH="${NODE_BIN:-$HOME/.local/node24/bin}:${ANCHOR_BIN:-$HOME/.local/anchor/bin}:${SOLANA_BIN:-$HOME/.local/share/solana/install/active_release/bin}:$PATH"
 
-TEST_PATH="${1:-tests}"
+if [[ "$#" -eq 0 ]]; then
+  TEST_PATHS=("tests")
+else
+  TEST_PATHS=("$@")
+fi
 
-# The real ER tests own their documented fully-local MagicBlock stack, including
-# the base validator on 8899. Do not start a second validator on that port.
-if [[ "$TEST_PATH" == "tests/run-batches.ts" || "$TEST_PATH" == "tests/settle-rank.ts" ]]; then
+# These tests own their documented fully-local MagicBlock stack, including the
+# base validator on 8899 and ER on 7799. Build once, then run files sequentially
+# because they intentionally share those fixed local ports.
+SELF_MANAGED_STACK=0
+for TEST_PATH in "${TEST_PATHS[@]}"; do
+  case "$(basename "$TEST_PATH")" in
+    full-loop.ts|security-negative.ts|run-batches.ts|settle-rank.ts|session-delegation.spike.ts)
+      SELF_MANAGED_STACK=1
+      ;;
+  esac
+done
+
+if [[ "$SELF_MANAGED_STACK" == "1" ]]; then
   anchor build >/dev/null
-  pnpm exec vitest run "$TEST_PATH"
+  pnpm exec vitest run --no-file-parallelism "${TEST_PATHS[@]}"
   exit
 fi
 
@@ -50,4 +64,4 @@ anchor deploy --provider.cluster localnet --provider.wallet "$WALLET" --program-
 
 ANCHOR_PROVIDER_URL="http://127.0.0.1:8899" \
 ANCHOR_WALLET="$WALLET" \
-pnpm exec vitest run "$TEST_PATH"
+pnpm exec vitest run "${TEST_PATHS[@]}"
