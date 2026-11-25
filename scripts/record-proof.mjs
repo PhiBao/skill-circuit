@@ -541,7 +541,12 @@ async function main() {
       vaultInfo.data.subarray(32, 64).equals(pdas.cup.toBuffer()),
     "Vault is an SPL USDC account owned by the Cup PDA.",
   );
-  check(vaultAmount === prizeTotal, "Vault holds exactly the Cup prize total.");
+  check(
+    vaultAmount === prizeTotal || (cupState === "closed" && vaultAmount === 0n),
+    vaultAmount === prizeTotal
+      ? "Vault holds exactly the Cup prize total."
+      : "Closed Cup vault is empty after sponsor reclaim.",
+  );
   check(
     cupState === "open" || cupState === "closed",
     `Cup state is ${cupState}.`,

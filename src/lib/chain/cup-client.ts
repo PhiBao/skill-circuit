@@ -1,6 +1,16 @@
-import { PublicKey } from "@solana/web3.js";
+import { sha256 } from "@noble/hashes/sha2";
+import { BN } from "@coral-xyz/anchor";
+import { PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { baseConnection } from "@/lib/chain/connections";
-import { cupAccounts, entryPda, getProgram, profilePda } from "@/lib/chain/program";
+import { publicConfig } from "@/lib/config";
+import {
+  cupAccounts,
+  cupPda,
+  entryPda,
+  getProgram,
+  profilePda,
+  programId,
+} from "@/lib/chain/program";
 
 const TOKEN_PROGRAM_ID = new PublicKey(
   "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
@@ -9,18 +19,20 @@ const TOKEN_PROGRAM_ID = new PublicKey(
 export interface CupView {
   address: string;
   sponsor: string;
+  titleHash: string;
   state: string;
   prizeTotal: bigint;
   prizeFirst: bigint;
   prizeSecond: bigint;
   prizeThird: bigint;
+  startsAt: number;
   endsAt: number;
   claimDeadline: number;
   minRatingPoints: number;
   courseState: string;
   seed: string;
   vaultBalance: bigint;
-  rows: { position: number; player: string; score: number }[];
+  rows: { position: number; player: string; score: number; claimed: boolean; run: string }[];
   player?: {
     attempts: number;
     bestScore: number;
@@ -54,6 +66,8 @@ export async function fetchCupView(
       position: index + 1,
       player: entry.player.toBase58(),
       score: Number(entry.score),
+      claimed: Boolean(entry.claimed),
+      run: entry.run.toBase58(),
     }));
 
   let player: CupView["player"];
@@ -81,11 +95,13 @@ export async function fetchCupView(
   return {
     address: cupAddress,
     sponsor: sponsor.toBase58(),
+    titleHash: Buffer.from(cup.titleHash).toString("hex"),
     state: Object.keys(cup.state)[0],
     prizeTotal: BigInt(cup.prizeTotal.toString()),
     prizeFirst: BigInt(cup.prizeFirst.toString()),
     prizeSecond: BigInt(cup.prizeSecond.toString()),
     prizeThird: BigInt(cup.prizeThird.toString()),
+    startsAt: Number(cup.startsAt),
     endsAt: Number(cup.endsAt),
     claimDeadline: Number(cup.claimDeadline),
     minRatingPoints: Number(cup.minRatingPoints),
@@ -95,4 +111,190 @@ export async function fetchCupView(
     rows,
     player,
   };
+}
+
+const ASSOCIATED_TOKEN_PROGRAM_ID = new PublicKey(
+  "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+);
+
+export function sponsorTokenAccount(wallet: PublicKey) {
+  return PublicKey.findProgramAddressSync(
+    [wallet.toBuffer(), TOKEN_PROGRAM_ID.toBuffer(), new PublicKey(publicConfig.usdcMint).toBuffer()],
+    ASSOCIATED_TOKEN_PROGRAM_ID,
+  )[0];
+}
+
+export function parseUsdcAmount(value: string) {
+  const match = /^(\d+)(?:\.(\d{1,6}))?$/.exec(value.trim());
+  if (!match) throw new Error("Enter a USDC amount with at most six decimal places");
+  const fraction = (match[2] ?? "").padEnd(6, "0");
+  return BigInt(`${match[1]}${fraction}`);
+}
+
+export async function fetchSponsorUsdcBalance(wallet: PublicKey) {
+  const account = sponsorTokenAccount(wallet);
+  const info = await baseConnection.getAccountInfo(account, "confirmed");
+  return info?.owner.equals(TOKEN_PROGRAM_ID) ? info.data.readBigUInt64LE(64) : 0n;
+}
+
+async function ensureSponsorTokenAccount(wallet: any) {
+  const owner = wallet.publicKey as PublicKey;
+  const account = sponsorTokenAccount(owner);
+  if (await baseConnection.getAccountInfo(account, "confirmed")) return account;
+  const instruction = new TransactionInstruction({
+    programId: ASSOCIATED_TOKEN_PROGRAM_ID,
+    keys: [
+      { pubkey: owner, isSigner: true, isWritable: true },
+      { pubkey: account, isSigner: false, isWritable: true },
+      { pubkey: owner, isSigner: false, isWritable: false },
+      { pubkey: new PublicKey(publicConfig.usdcMint), isSigner: false, isWritable: false },
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      { pubkey: TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
+    ],
+    data: Buffer.from([1]),
+  });
+  const transaction = new Transaction().add(instruction);
+  transaction.feePayer = wallet.publicKey;
+  transaction.recentBlockhash = (await baseConnection.getLatestBlockhash("confirmed")).blockhash;
+  const signed = await wallet.signTransaction(transaction);
+  const signature = await baseConnection.sendRawTransaction(signed.serialize(), { skipPreflight: false });
+  await waitForConfirmation(signature);
+  return account;
+}
+
+async function waitForConfirmation(signature: string) {
+  const started = Date.now();
+  while (Date.now() - started < 60_000) {
+    const [status, transaction] = await Promise.all([
+      baseConnection.getSignatureStatus(signature),
+      baseConnection.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 1 }),
+    ]);
+    if (status?.value?.err || transaction?.meta?.err) throw new Error("Token account creation failed");
+    if (transaction?.meta || status?.value?.confirmationStatus === "confirmed") return;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error("Token account creation was not confirmed");
+}
+
+export async function createSponsorCup(params: {
+  wallet: any;
+  title: string;
+  prizeTotal: bigint;
+  startsAt: number;
+  endsAt: number;
+  claimDeadline: number;
+  minRatingPoints: number;
+}) {
+  if (!params.title.trim()) throw new Error("Enter a cup title");
+  const program = getProgram(params.wallet);
+  const nonce = BigInt(Date.now());
+  const pdas = cupAccounts(params.wallet.publicKey, nonce);
+  const titleHash = Array.from(sha256(new TextEncoder().encode(params.title.trim())));
+  const signature = await program.methods
+    .createCup(
+      new BN(nonce.toString()),
+      titleHash,
+      new BN(params.prizeTotal.toString()),
+      new BN(params.startsAt),
+      new BN(params.endsAt),
+      new BN(params.claimDeadline),
+      new BN(params.minRatingPoints),
+    )
+    .accounts({
+      sponsor: params.wallet.publicKey,
+      config: PublicKey.findProgramAddressSync([Buffer.from("config")], programId)[0],
+      usdcMint: new PublicKey(publicConfig.usdcMint),
+      cup: pdas.cup,
+      course: pdas.course,
+      leaderboard: pdas.leaderboard,
+      vault: pdas.vault,
+      tokenProgram: TOKEN_PROGRAM_ID,
+      systemProgram: SystemProgram.programId,
+    })
+    .rpc();
+  return { ...pdas, nonce, signature };
+}
+
+export async function requestCupSeed(params: { wallet: any; cup: PublicKey }) {
+  const program = getProgram(params.wallet);
+  const cup = await (program.account as any).cup.fetch(params.cup);
+  const pdas = cupAccounts(cup.sponsor, BigInt(cup.nonce.toString()));
+  const signature = await program.methods
+    .requestCourseSeed()
+    .accounts({
+      payer: params.wallet.publicKey,
+      config: PublicKey.findProgramAddressSync([Buffer.from("config")], programId)[0],
+      cup: params.cup,
+      course: pdas.course,
+      oracleQueue: new PublicKey(publicConfig.vrfQueue),
+    })
+    .rpc();
+  await waitForSeededCourse(pdas.course);
+  return signature;
+}
+
+export async function waitForSeededCourse(course: PublicKey, timeoutMs = 90_000) {
+  const program = getProgram();
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    const account = await (program.account as any).course.fetch(course);
+    if (account.state.seeded !== undefined) return;
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error("VRF did not seed the course in time");
+}
+
+export async function fundSponsorCup(params: { wallet: any; cup: PublicKey }) {
+  const program = getProgram(params.wallet);
+  const cup = await (program.account as any).cup.fetch(params.cup);
+  const pdas = cupAccounts(cup.sponsor, BigInt(cup.nonce.toString()));
+  await ensureSponsorTokenAccount(params.wallet);
+  const balance = await fetchSponsorUsdcBalance(params.wallet.publicKey);
+  if (balance < BigInt(cup.prizeTotal.toString())) throw new Error("Insufficient devnet USDC");
+  const signature = await program.methods
+    .fundCup()
+    .accounts({
+      sponsor: params.wallet.publicKey,
+      config: PublicKey.findProgramAddressSync([Buffer.from("config")], programId)[0],
+      usdcMint: new PublicKey(publicConfig.usdcMint),
+      cup: params.cup,
+      sponsorTokenAccount: sponsorTokenAccount(params.wallet.publicKey),
+      vault: pdas.vault,
+      tokenProgram: TOKEN_PROGRAM_ID,
+    })
+    .rpc();
+  return signature;
+}
+
+export async function sponsorCupAction(params: {
+  wallet: any;
+  cup: PublicKey;
+  action: "open" | "close" | "cancel" | "reclaim";
+}) {
+  const program = getProgram(params.wallet);
+  const cup = await (program.account as any).cup.fetch(params.cup);
+  const pdas = cupAccounts(cup.sponsor, BigInt(cup.nonce.toString()));
+  const methods = {
+    open: () => program.methods.openCup().accounts({ sponsor: params.wallet.publicKey, cup: params.cup, course: pdas.course }),
+    close: () => program.methods.closeCup().accounts({ cup: params.cup }),
+    cancel: () => program.methods.cancelCup().accounts({
+      sponsor: params.wallet.publicKey,
+      config: PublicKey.findProgramAddressSync([Buffer.from("config")], programId)[0],
+      usdcMint: new PublicKey(publicConfig.usdcMint),
+      cup: params.cup,
+      vault: pdas.vault,
+      sponsorTokenAccount: sponsorTokenAccount(params.wallet.publicKey),
+      tokenProgram: TOKEN_PROGRAM_ID,
+    }),
+    reclaim: () => program.methods.reclaimUnclaimed().accounts({
+      sponsor: params.wallet.publicKey,
+      config: PublicKey.findProgramAddressSync([Buffer.from("config")], programId)[0],
+      usdcMint: new PublicKey(publicConfig.usdcMint),
+      cup: params.cup,
+      vault: pdas.vault,
+      sponsorTokenAccount: sponsorTokenAccount(params.wallet.publicKey),
+      tokenProgram: TOKEN_PROGRAM_ID,
+    }),
+  };
+  return methods[params.action]().rpc();
 }

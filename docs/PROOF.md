@@ -4,9 +4,9 @@
 
 Status: **PASS**
 
-Recorded: 2026-11-25T09:45:30.530Z
+Recorded: 2026-11-25T10:46:17.977Z
 
-Source commit: `bdcb1d9a771c496541e50d6843341024e5b711aa` (working tree not committed by this task)
+Source commit: `ec74af571ed62fada7964f2b9bfe3f412f4d0554` (working tree not committed by this task)
 
 Network: MagicBlock Solana devnet + hosted Ephemeral Rollup
 
@@ -22,8 +22,8 @@ Network: MagicBlock Solana devnet + hosted Ephemeral Rollup
 | Base identity | `2yXnL7euUhz9z3Ukq7MGHVN95FpYbfcbSBWMZHbUzj9Z` |
 | ER RPC | `https://devnet-as.magicblock.app` |
 | ER identity | `MAS1Dt9qreoRMQ14YQuhg8UTZMMzDdKhmkZMECCzk57` |
-| Observed base slot | `526108803` |
-| Observed base clock | `1795599929` (2026-11-25T09:45:29.000Z) |
+| Observed base slot | `526123989` |
+| Observed base clock | `1795603576` (2026-11-25T10:46:16.000Z) |
 | Circle faucet | [faucet.circle.com](https://faucet.circle.com/) |
 | Explorer | https://explorer.solana.com using the custom base RPC above |
 
@@ -76,9 +76,9 @@ Network: MagicBlock Solana devnet + hosted Ephemeral Rollup
 
 | Account | Balance |
 | --- | --- |
-| Sponsor SOL | `1175990856` lamports (1.175990856 SOL) |
-| [HTDKp8qyBkJYyw4yomwqxa6vqxuJwyd43p4UedvXUY7s](https://explorer.solana.com/address/HTDKp8qyBkJYyw4yomwqxa6vqxuJwyd43p4UedvXUY7s?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet) | 10.000000 USDC (10000000 base units) |
-| [4VgeX4PxY5W4sBTzDVBoSkvxMLKqCSrW6uvWLaVMj59F](https://explorer.solana.com/address/4VgeX4PxY5W4sBTzDVBoSkvxMLKqCSrW6uvWLaVMj59F?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet) | 5.000000 USDC (5000000 base units) |
+| Sponsor SOL | `1158354016` lamports (1.158354016 SOL) |
+| [HTDKp8qyBkJYyw4yomwqxa6vqxuJwyd43p4UedvXUY7s](https://explorer.solana.com/address/HTDKp8qyBkJYyw4yomwqxa6vqxuJwyd43p4UedvXUY7s?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet) | 5.000000 USDC (5000000 base units) |
+| [4VgeX4PxY5W4sBTzDVBoSkvxMLKqCSrW6uvWLaVMj59F](https://explorer.solana.com/address/4VgeX4PxY5W4sBTzDVBoSkvxMLKqCSrW6uvWLaVMj59F?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet) | 0.000000 USDC (0 base units) |
 
 ## Base-layer signatures
 
@@ -99,6 +99,7 @@ Network: MagicBlock Solana devnet + hosted Ephemeral Rollup
 | finalize_run | er | `siX82QRPekzjAoNCDvi45e3n1HNsEeaDt9wRyWgDgwkN6aXnDStfL1wXFdwkJu1eZEuNATt5WCF4MZnnWTNTJhp` (ER only) |
 | settle_run | base | [5LNecBk1zGYcjD2xA9CAdCk9bQdMwxG7cgGoiNA87ktsmUfc4WykLTktFvuDR1kvS95Betuz9fBxuAVUR2M6c5gZ](https://explorer.solana.com/tx/5LNecBk1zGYcjD2xA9CAdCk9bQdMwxG7cgGoiNA87ktsmUfc4WykLTktFvuDR1kvS95Betuz9fBxuAVUR2M6c5gZ?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet) |
 | close_cup | base | [2WkKnzSh7wJkoiXb9enTWK33yNrduGb24mjoaU7qnyRrKGgXYUqMURj7SXZNaTycwzYgowCXcgi1QjXKF6vEgCvv](https://explorer.solana.com/tx/2WkKnzSh7wJkoiXb9enTWK33yNrduGb24mjoaU7qnyRrKGgXYUqMURj7SXZNaTycwzYgowCXcgi1QjXKF6vEgCvv?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet) |
+| reclaim_unclaimed | base | [vBxGc823jE6mkZr9MuPpxDj4H8o9XrrteGKAJYFXSdfhacC7hQXDfFEHcjDV1EgpTeCSzbgC5zTLMf8VT3vxx8A](https://explorer.solana.com/tx/vBxGc823jE6mkZr9MuPpxDj4H8o9XrrteGKAJYFXSdfhacC7hQXDfFEHcjDV1EgpTeCSzbgC5zTLMf8VT3vxx8A?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet) |
 | create_sponsor_token_account | base | [5wFVPL3KDEFVJoca64mtEg6s2SMNF5iBmjPRTxskBheMiwMgwMBmJDNWCtnGg1RNp41kuy8pmb8MjuaPs1SJNBfD](https://explorer.solana.com/tx/5wFVPL3KDEFVJoca64mtEg6s2SMNF5iBmjPRTxskBheMiwMgwMBmJDNWCtnGg1RNp41kuy8pmb8MjuaPs1SJNBfD?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet) |
 | commitment | base | [4jbkYojiP3BxhRez9g5vcwXfQr5yGjYUciXsEm1M2c7Y9r6tCgT6hthCjWfxbGbWqWZsuuhHNdC4vQ78dX5RchoA](https://explorer.solana.com/tx/4jbkYojiP3BxhRez9g5vcwXfQr5yGjYUciXsEm1M2c7Y9r6tCgT6hthCjWfxbGbWqWZsuuhHNdC4vQ78dX5RchoA?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet) |
 
@@ -206,10 +207,10 @@ Network: MagicBlock Solana devnet + hosted Ephemeral Rollup
 - Course is seeded by the real VRF callback.
 - Course records a nonzero VRF seed slot.
 - Vault is an SPL USDC account owned by the Cup PDA.
-- Vault holds exactly the Cup prize total.
+- Closed Cup vault is empty after sponsor reclaim.
 - Cup state is closed.
 - Cup schedule has valid start, end, and claim-deadline ordering.
-- Cup schedule is completed at 2026-11-25T09:45:29.000Z.
+- Cup schedule is completed at 2026-11-25T10:46:16.000Z.
 - Cup prize split matches the onchain rules.
 - Exactly one successful Config initialization was observed.
 - program_deploy transaction is confirmed on base.
