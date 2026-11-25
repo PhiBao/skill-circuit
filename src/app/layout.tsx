@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Skill Circuit — Verified Skill, Real Prizes",
   description:
     "A no-deposit Solana arcade where projects sponsor the prizes and verified gameplay builds your portable rank.",
+  icons: { icon: "/favicon.svg" },
 };
 
 export default function RootLayout({
@@ -12,7 +13,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <div className="app-frame">{children}</div>
+      </body>
     </html>
   );
 }
