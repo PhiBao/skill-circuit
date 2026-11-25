@@ -362,6 +362,30 @@ button {
   background: currentColor;
 }
 
+.wallet-bar {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 0;
+}
+
+.session-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.session-error {
+  color: var(--hazard);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
 .footer-rule {
   margin-top: 32px;
   border-top: 2px solid var(--rule);

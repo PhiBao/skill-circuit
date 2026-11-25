@@ -18,12 +18,13 @@
   },
   "dependencies": {
     "@magicblock-labs/ephemeral-rollups-sdk": "0.18.0",
+    "@magicblock-labs/gum-react-sdk": "3.0.10",
+    "@noble/hashes": "1.8.0",
     "@solana/wallet-adapter-base": "0.9.28",
     "@solana/wallet-adapter-react": "0.15.40",
     "@solana/wallet-adapter-react-ui": "0.9.40",
     "@solana/wallet-adapter-wallets": "0.15.5",
     "@solana/web3.js": "1.99.0",
-    "@noble/hashes": "1.8.0",
     "next": "16.4.6",
     "react": "19.2.9",
     "react-dom": "19.2.9"
