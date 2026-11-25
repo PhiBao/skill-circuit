@@ -1,15 +1,18 @@
 import * as anchor from "@coral-xyz/anchor";
 import type { AnchorWallet } from "@solana/wallet-adapter-react";
-import { PublicKey } from "@solana/web3.js";
+import { Connection, PublicKey } from "@solana/web3.js";
 import idl from "./idl/skill_circuit.json";
 import { publicConfig } from "@/lib/config";
 import { baseConnection } from "./connections";
 
 export const programId = new PublicKey(publicConfig.programId);
 
-export function getProgram(wallet?: AnchorWallet | null) {
+export function getProgram(
+  wallet?: AnchorWallet | null,
+  connection: Connection = baseConnection,
+) {
   const provider = new anchor.AnchorProvider(
-    baseConnection,
+    connection,
     wallet ?? ({} as anchor.Wallet),
     { commitment: "confirmed" },
   );

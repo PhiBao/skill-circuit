@@ -25,9 +25,11 @@ export interface PracticeResult {
 
 interface SignalRunCanvasProps {
   seed: bigint;
+  mode?: "practice" | "verified";
   courseLabel?: string;
-  onComplete: (result: PracticeResult) => void;
-  onBatch?: (batchIndex: number, actions: number[]) => void;
+  onComplete: (result: PracticeResult) => void | Promise<void>;
+  onBatch?: (batchIndex: number, actions: number[]) => void | Promise<void>;
+  onError?: (error: Error) => void;
 }
 
 interface Point {
@@ -37,9 +39,11 @@ interface Point {
 
 export function SignalRunCanvas({
   seed,
+  mode = "practice",
   courseLabel = "Practice course",
   onComplete,
   onBatch,
+  onError,
 }: SignalRunCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const phaseRef = useRef<GamePhase>("staging");
@@ -54,6 +58,7 @@ export function SignalRunCanvas({
   const judgementTimerRef = useRef<number | null>(null);
   const onCompleteRef = useRef(onComplete);
   const onBatchRef = useRef(onBatch);
+  const onErrorRef = useRef(onError);
   const personalBestAtStartRef = useRef(0);
 
   const [phase, setPhase] = useState<GamePhase>("staging");
@@ -66,6 +71,7 @@ export function SignalRunCanvas({
 
   onCompleteRef.current = onComplete;
   onBatchRef.current = onBatch;
+  onErrorRef.current = onError;
 
   const updatePhase = useCallback((next: GamePhase) => {
     phaseRef.current = next;
@@ -184,10 +190,22 @@ export function SignalRunCanvas({
       judgementTimerRef.current = window.setTimeout(() => setJudgement(null), 500);
     };
 
+    const reportError = (error: unknown) => {
+      if (!finishedRef.current) {
+        inputQueueRef.current = [];
+        updatePhase("paused");
+      }
+      onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)));
+    };
+
     const flushBatch = () => {
       const actions = actionsRef.current.slice(batchStartRef.current);
       if (actions.length === 0) return;
-      onBatchRef.current?.(batchIndexRef.current, actions);
+      try {
+        void Promise.resolve(onBatchRef.current?.(batchIndexRef.current, actions)).catch(reportError);
+      } catch (error) {
+        reportError(error);
+      }
       batchIndexRef.current += 1;
       batchStartRef.current = actionsRef.current.length;
     };
@@ -220,7 +238,7 @@ export function SignalRunCanvas({
           batches.push(actionsRef.current.slice(index, index + TICKS_PER_BATCH));
         }
         const replay = replayRun(seed, batches);
-        if (replay.state.score > personalBestAtStartRef.current) {
+        if (mode === "practice" && replay.state.score > personalBestAtStartRef.current) {
           setPersonalBest(replay.state.score);
           try {
             window.localStorage.setItem(BEST_KEY, String(replay.state.score));
@@ -228,11 +246,15 @@ export function SignalRunCanvas({
             // Practice remains usable when storage is unavailable.
           }
         }
-        onCompleteRef.current({
-          seed,
-          actions: [...actionsRef.current],
-          state: replay.state,
-        });
+        try {
+          void Promise.resolve(onCompleteRef.current({
+            seed,
+            actions: [...actionsRef.current],
+            state: replay.state,
+          })).catch(reportError);
+        } catch (error) {
+          reportError(error);
+        }
       }
     };
 
@@ -265,7 +287,7 @@ export function SignalRunCanvas({
         window.clearTimeout(judgementTimerRef.current);
       }
     };
-  }, [resetClock, seed, updatePhase]);
+  }, [mode, resetClock, seed, updatePhase]);
 
   const startPractice = () => {
     personalBestAtStartRef.current = personalBest;
@@ -313,7 +335,9 @@ export function SignalRunCanvas({
     <section className="panel run-panel" aria-labelledby="run-title">
       <div className="panel-head">
         <h2 className="panel-title" id="run-title">Signal Run</h2>
-        <span className="practice-badge">Practice — not verified</span>
+        <span className={mode === "verified" ? "verified-badge" : "practice-badge"}>
+          {mode === "verified" ? "Verified cup run" : "Practice — not verified"}
+        </span>
       </div>
       <div className="run-telemetry">
         <div className="run-clock">
@@ -359,9 +383,13 @@ export function SignalRunCanvas({
             <h3>One thumb. Three lanes. Sixty seconds.</h3>
             <p>Tap a side, swipe, or use ← / →. Avoid kerbs. Collect teal nodes.</p>
             <button className="button button-primary" type="button" onClick={startPractice}>
-              Start practice
+              {mode === "verified" ? "Start verified run" : "Start practice"}
             </button>
-            <p className="overlay-note">Practice never writes chain state or posts rank.</p>
+            <p className="overlay-note">
+              {mode === "verified"
+                ? "Session posted — no wallet popups during play."
+                : "Practice never writes chain state or posts rank."}
+            </p>
           </div>
         ) : null}
         {phase === "countdown" ? (
@@ -400,7 +428,9 @@ export function SignalRunCanvas({
             ? `Running. ${judgement}.`
             : "Run in progress."
           : phase === "finished"
-            ? `Practice complete. Score ${liveState.score}. Not verified.`
+            ? mode === "verified"
+              ? "Verified run complete. Settling on base."
+              : `Practice complete. Score ${liveState.score}. Not verified.`
             : phase === "resume"
               ? `Paused. Resuming in ${resumeCount}.`
               : phase === "paused"

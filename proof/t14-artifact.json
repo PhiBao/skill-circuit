@@ -1,0 +1,17 @@
+{
+  "sponsor": "AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ",
+  "signatures": {
+    "initialize_config": "4rmDrx4hpb8UCKoJhgGX2VcTMbZCLq9M3UxSMWbwfFtXHtqbfw33783FAiguTHMy9bqpNGixMukRouMYwAQcB6z6",
+    "create_cup": "64h252v1rkEVo2pzXiMC31zqBYFPGoJtVaXpeuQUn12KRgBGR7JNic1fbNmWKWGwfjVyD8JMcvRG8Wish2eN2WPR",
+    "request_course_seed": "5jpSkxEkNL1pF5socFPwBygG4UrsH4f3wd8uz2MU9zG9QuXDsyCL3dLqLJREqHXtaUiNNxyJpUBhFMtnxEB7rJt7",
+    "vrf_callback": "2SDd6FBYJiDMxTZza2qwMaWsmPfixC51pcggr5ydbwfQpuFk4Jh9fHAkfFmgeWfwdjzFPpGHnbk5ki6weHW4nv8i",
+    "fund_cup": "PqgsENMXa6VTMJJuVoYuKLvabryfadQKP6x5kFBkc4JzYnRT1dwkSuPvHa3ZwPKeYgEXpQRQqwBgxHTx2t8xLjq",
+    "open_cup": "5tzJDPqNgBCtQxBrpstwAXCHfsovnVfQq9pHxe4KsNEttYEXmtTNJQXK9U1GAgNi8K7wEt1iVxF61JHGQwcQqKHA",
+    "create_profile": "5qxV76tGxCVdaDwrGtPiWyh44TdwW9cK2kAUppg7UeNMzcegrhZ1zvmTi1pvxQp22JoCHnqB5SxZfMdoS7xs1QZ9",
+    "create_gum_session": "2MM25qKfrMUrB6WMQnAWX9b5iMzvBTTw1dV64EH8A1avuvWdxFNSYb1Jx4RHNs5Yp6QYgWybDosMKvZyKXHEejcR",
+    "start_run": "4jwstWBNsvS7aShB9MLvRbAACDXufLgynWGeCxJpRzTN6usegLN8mK9d1RRRu6u65gpjQ8QNr5su9CX4yZpXS1bn",
+    "delegate_run": "3NuGb9xVMv7XSEAAHHvX9kis4TfBaiNnVg3s1jkbeoSgo8ChdZM9Spz778dfmdCdAXksQ4M88HzU7BF3GDwFLLnQ",
+    "finalize_run": "siX82QRPekzjAoNCDvi45e3n1HNsEeaDt9wRyWgDgwkN6aXnDStfL1wXFdwkJu1eZEuNATt5WCF4MZnnWTNTJhp",
+    "settle_run": "5LNecBk1zGYcjD2xA9CAdCk9bQdMwxG7cgGoiNA87ktsmUfc4WykLTktFvuDR1kvS95Betuz9fBxuAVUR2M6c5gZ"
+  }
+}
