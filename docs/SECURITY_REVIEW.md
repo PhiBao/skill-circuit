@@ -1,0 +1,50 @@
+# Security review — Skill Circuit
+
+Scope: Anchor program, sponsor escrow, Gum sessions, ER batches, VRF callback, claims, and browser trust boundaries.
+
+Review date: 2026-11-25
+
+Verification: `pnpm test:program tests/security-negative.ts` passed (1 real local-stack test, 359s); `cargo test -p skill-circuit` passed (41 unit tests + 2 golden-vector tests).
+Evidence labels: Fact, Inference, Judgement.
+
+## Method
+
+**Fact:** Program behavior was reviewed against `programs/skill-circuit/src`, then exercised by real local Surfpool + MagicBlock ER tests in `tests/security-negative.ts` and by hosted devnet smoke runs in `docs/PROOF.md`, `docs/CLIENT_PROOF.md`, and `docs/SPONSOR_PROOF.md`. No mocked ER, VRF, or token transfer was counted as proof.
+
+**Judgement:** The main threat model is a player trying to fake skill or prize placement, a sponsor trying to recover funds while a cup is live, or a client presenting unverifiable state as proof.
+
+## Surfaces
+
+| Surface | Control | Regression coverage | Result |
+| --- | --- | --- | --- |
+| Vault authority | CupVault is a PDA owned by the program; fund transfers exact `prize_total`; cancel refunds only before open; reclaim only after claim deadline | `tests/cup-escrow.ts`, `tests/security-negative.ts`, `tests/claims.ts`, T22 reclaim transaction | Pass |
+| VRF callback identity | Callback signer must be the scoped VRF identity; request reference and cup are bound; replay and already-seeded states reject | `tests/course-vrf.ts`, `tests/security-negative.ts` spoofed callback | Pass |
+| Session scope and expiry | Program validates authority, target program, session signer, PDA derivation, `valid_until`, and 7-day maximum | `tests/security-negative.ts` expired session + wallet fallback; client rotates sessions within 120s of expiry in `run-client.ts` | Pass |
+| ER delegation | Only the configured validator can host a delegated Run; wrong validator cannot be used to score | `tests/security-negative.ts` wrong-validator program | Pass |
+| Batch replay and ordering | `next_batch` is strict; one to ten actions; Rust re-simulates every tick; post-final and duplicate batches reject | `tests/run-batches.ts`, `tests/security-negative.ts` | Pass |
+| Atomic commit | `finalize_run` uses the program `#[commit]` path; exactly one commit-and-undelegate; base owner and finalized slot are verified | `tests/full-loop.ts`, `tests/run-batches.ts`, T19 proof | Pass |
+| Claim idempotency and destination | Winner-only, Closed cup, canonical USDC ATA, stored split, one-time placement bonus, double claim rejects | `tests/claims.ts`, `tests/security-negative.ts` | Pass |
+| Leaderboard insertion | One row per wallet, only best rank survives, score/slot/run tie-break, bounded top eight | `tests/settle-rank.ts` | Pass |
+| Account sizes | All persisted accounts assert below the 10,240-byte delegation limit | `programs/skill-circuit/src/state.rs`, `tests/security-negative.ts` | Pass |
+
+## Issues found and fixed
+
+**Fact — client confirmation source.** MagicBlock devnet returned `getSignatureStatus = null` for a successful transaction while `getTransaction` showed success. The T19 harness consumed two attempts before this was diagnosed. Fix: `confirmSignature` accepts either confirmed transaction metadata or a confirmed status. Regression: hosted T19 attempt 3 settled and `docs/CLIENT_PROOF.md` records the transaction signatures.
+
+**Fact — ER transaction instruction shape.** Browser `getParsedTransaction` returned `instruction.programId` as a `PublicKey`, while Node returned a string. The proof page initially decoded zero batches. Fix: normalize both shapes. Regression: `src/lib/chain/proof-client.ts.test.ts` decodes both string and `PublicKey` program IDs; the live proof page shows 60 batches and HASH MATCH.
+
+**Fact — proof artifact reproducibility.** `scripts/record-proof.mjs` indexed transaction history across multiple cups and could attribute the wrong `create_cup` signature. Fix: committed `proof/t14-artifact.json` takes precedence over history discovery, and the reclaimed-vault state is accepted after a closed cup. Regression: `node scripts/record-proof.mjs` passes after the T14 cup was closed and its remainder reclaimed.
+
+**Fact — lint configuration.** `FlatCompat` with Next 16 configs threw a circular JSON error before analysis. Fix: import the flat config directly. Regression: `pnpm lint` passes with zero errors and warnings.
+
+**Fact — React state in effects.** The new Next 16 React rules rejected synchronous `setState` inside effects and ref writes during render. Fix: lazy initializers, deferred hydration reads, keyed proof pages, and ref updates in effects. Regression: `pnpm lint` and E2E accessibility gates pass.
+
+## Residual risks
+
+- **Fact:** Devnet USDC has no monetary value and a funded devnet wallet is used for the demo.
+- **Fact:** The program does not attempt Sybil resistance, KYC, or personhood checks. Three attempts per cup are enforced per wallet.
+- **Fact:** The browser trusts configured RPC endpoints for display; proof pages re-read base + ER history rather than localStorage.
+- **Inference:** A wallet extension network mismatch is detectable only when the adapter exposes `getGenesisHash`; the designed wrong-network panel appears when it does.
+- **Judgement:** A session revoked after delegation cannot be swapped for a different session key without a new Run because the Run stores its session token. Validity is checked before every start so a 60-second run should not begin with a near-expired session.
+- **Fact:** An abandoned Active/Delegated attempt still consumes that cup attempt; T23 shows the state but there is no program instruction to release it.
+- **Fact:** Cup titles are stored only as SHA-256 hashes; the readable sponsor name lives in the submitted form, not onchain state.
