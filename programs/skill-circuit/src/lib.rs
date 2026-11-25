@@ -11,7 +11,7 @@ pub mod game;
 pub mod instructions;
 pub mod state;
 
-use instructions::{config, course, cup, profile, run};
+use instructions::{config, course, cup, profile, run, settle};
 use state::{
     Config, Course, Cup, CupLeaderboard, PlayerCupEntry, PlayerProfile, Run, CONFIG_SEED,
     COURSE_SEED, CUP_SEED, ENTRY_SEED, LEADERBOARD_SEED, PROFILE_SEED, RUN_SEED, VAULT_SEED,
@@ -173,6 +173,20 @@ pub mod skill_circuit {
         .commit_and_undelegate(&[ctx.accounts.run.to_account_info()])
         .build_and_invoke()?;
         Ok(())
+    }
+
+    pub fn settle_run(ctx: Context<SettleRun>) -> Result<()> {
+        let run_key = ctx.accounts.run.key();
+        let cup_key = ctx.accounts.cup.key();
+        settle::apply(
+            &mut ctx.accounts.run,
+            &mut ctx.accounts.cup,
+            &mut ctx.accounts.profile,
+            &mut ctx.accounts.entry,
+            &mut ctx.accounts.leaderboard,
+            run_key,
+            cup_key,
+        )
     }
 
     pub fn create_cup(
@@ -476,6 +490,44 @@ pub struct FinalizeRun<'info> {
     #[account(mut)]
     pub run: UncheckedAccount<'info>,
     pub session_token: Option<Account<'info, SessionToken>>,
+}
+
+#[derive(Accounts)]
+pub struct SettleRun<'info> {
+    /// Any wallet may pay to certify another player's finalized Run.
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(
+        mut,
+        seeds = [RUN_SEED, run.cup.as_ref(), run.player.as_ref(), &[run.attempt]],
+        bump
+    )]
+    pub run: Account<'info, Run>,
+    #[account(mut, constraint = cup.key() == run.cup @ SkillCircuitError::InvalidRunState)]
+    pub cup: Account<'info, Cup>,
+    #[account(
+        mut,
+        seeds = [PROFILE_SEED, run.player.as_ref()],
+        bump,
+        constraint = profile.wallet == run.player @ SkillCircuitError::InvalidRunState
+    )]
+    pub profile: Account<'info, PlayerProfile>,
+    #[account(
+        mut,
+        seeds = [ENTRY_SEED, run.cup.as_ref(), run.player.as_ref()],
+        bump,
+        constraint = entry.wallet == run.player @ SkillCircuitError::InvalidRunState,
+        constraint = entry.cup == run.cup @ SkillCircuitError::InvalidRunState
+    )]
+    pub entry: Account<'info, PlayerCupEntry>,
+    /// Boxed so Anchor's generated account frame stays below the Solana stack limit.
+    #[account(
+        mut,
+        seeds = [LEADERBOARD_SEED, run.cup.as_ref()],
+        bump,
+        constraint = leaderboard.cup == run.cup @ SkillCircuitError::InvalidRunState
+    )]
+    pub leaderboard: Box<Account<'info, CupLeaderboard>>,
 }
 
 #[derive(Accounts)]

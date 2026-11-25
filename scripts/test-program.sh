@@ -7,9 +7,9 @@ export PATH="${NODE_BIN:-$HOME/.local/node24/bin}:${ANCHOR_BIN:-$HOME/.local/anc
 
 TEST_PATH="${1:-tests}"
 
-# The real ER test owns its documented fully-local MagicBlock stack, including
+# The real ER tests own their documented fully-local MagicBlock stack, including
 # the base validator on 8899. Do not start a second validator on that port.
-if [[ "$TEST_PATH" == "tests/run-batches.ts" ]]; then
+if [[ "$TEST_PATH" == "tests/run-batches.ts" || "$TEST_PATH" == "tests/settle-rank.ts" ]]; then
   anchor build >/dev/null
   pnpm exec vitest run "$TEST_PATH"
   exit
