@@ -31,3 +31,4 @@ keypairs/
 # OS / editor
 .DS_Store
 *.log
+.vercel
