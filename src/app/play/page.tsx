@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useWallet, type AnchorWallet } from "@solana/wallet-adapter-react";
 import { Marquee } from "@/components/Marquee";
 import { RunStatus } from "@/components/RunStatus";
+import { TimingSlip } from "@/components/TimingSlip";
 import {
   SignalRunCanvas,
   type PracticeResult,
 } from "@/components/SignalRunCanvas";
 import { fetchCupView, type CupView } from "@/lib/chain/cup-client";
-import { explorerTransaction } from "@/lib/chain/connections";
 import {
   prepareVerifiedRun,
   type VerifiedRunHandle,
@@ -19,7 +19,6 @@ import {
 } from "@/lib/chain/run-client";
 import { useSkillSession } from "@/lib/chain/session";
 import { publicConfig } from "@/lib/config";
-import { checkpointHex } from "@/lib/game/engine";
 import { formatCountdown, formatUsdc, shortAddress } from "@/lib/format";
 
 const PRACTICE_SEED = 0x5eed_c0de_2026n;
@@ -40,6 +39,9 @@ export default function PlayPage() {
   const [runNumber, setRunNumber] = useState(1);
   const [cup, setCup] = useState<CupView | null>(null);
   const [now, setNow] = useState(0);
+  const [rankDelta, setRankDelta] = useState<number | null>(null);
+  const [towerPosition, setTowerPosition] = useState<number | null>(null);
+  const rankBaselineRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -66,6 +68,8 @@ export default function PlayPage() {
     setReceipt(null);
     setResult(null);
     setHandle(null);
+    setRankDelta(null);
+    setTowerPosition(null);
     setMode("practice");
     setRunNumber((value) => value + 1);
   };
@@ -79,6 +83,9 @@ export default function PlayPage() {
     setError(null);
     setReceipt(null);
     setResult(null);
+    setRankDelta(null);
+    setTowerPosition(null);
+    rankBaselineRef.current = cup?.player?.bestScore ?? 0;
     try {
       const prepared = await prepareVerifiedRun({
         wallet: wallet as AnchorWallet,
@@ -96,14 +103,18 @@ export default function PlayPage() {
     } finally {
       setBusy(false);
     }
-  }, [session, wallet]);
+  }, [cup?.player?.bestScore, session, wallet]);
 
   const completeVerified = useCallback(async (game: PracticeResult) => {
     if (!handle) throw new Error("Verified run handle is missing");
     const verifiedReceipt = await handle.finalizeAndSettle();
+    const view = await fetchCupView(publicConfig.demoCupAddress, wallet.publicKey?.toBase58());
+    const row = view.rows.find((entry) => entry.player === wallet.publicKey?.toBase58());
     setReceipt(verifiedReceipt);
+    setRankDelta(Math.max(0, game.state.score - rankBaselineRef.current));
+    setTowerPosition(row?.position ?? null);
     setResult(game);
-  }, [handle]);
+  }, [handle, wallet.publicKey]);
 
   const failRun = useCallback((cause: Error) => {
     setError(cause.message);
@@ -116,6 +127,8 @@ export default function PlayPage() {
     setReceipt(null);
     setHandle(null);
     setError(null);
+    setRankDelta(null);
+    setTowerPosition(null);
     setStatus({ stage: "checking", message: "Ready to verify" });
   };
 
@@ -204,9 +217,12 @@ export default function PlayPage() {
         ) : null}
 
         {result ? (
-          <PracticeSlip
+          <TimingSlip
             result={result}
-            receipt={receipt}
+            verified={Boolean(receipt)}
+            rankDelta={rankDelta}
+            towerPosition={towerPosition}
+            runAddress={receipt?.run ?? undefined}
             onRetry={() => {
               if (receipt) reset();
               else {
@@ -224,64 +240,5 @@ export default function PlayPage() {
         </p>
       </main>
     </>
-  );
-}
-
-function PracticeSlip({
-  result,
-  receipt,
-  onRetry,
-}: {
-  result: PracticeResult;
-  receipt: VerifiedRunReceipt | null;
-  onRetry: () => void;
-}) {
-  return (
-    <section
-      className="panel practice-slip"
-      aria-labelledby="practice-result-title"
-      data-seed={result.seed.toString()}
-      data-actions={result.actions.join("")}
-      data-mode={receipt ? "verified" : "practice"}
-    >
-      <div className="panel-head">
-        <h2 className="panel-title" id="practice-result-title">
-          {receipt ? "Verified timing slip" : "Practice timing slip"}
-        </h2>
-        <span className={receipt ? "verified-badge" : "practice-badge"}>
-          {receipt ? "Verified · settled" : "Not verified"}
-        </span>
-      </div>
-      <div className="panel-body">
-        <p className="slip-score">{result.state.score.toLocaleString()}</p>
-        <p className="slip-label">
-          {receipt ? "Onchain score · rank posted" : "Local practice score · no rank posted"}
-        </p>
-        <dl className="slip-table">
-          <dt>Ticks</dt><dd>{result.state.tick} / 600</dd>
-          <dt>Orbs</dt><dd>{result.state.orbs}</dd>
-          <dt>Collisions</dt><dd>{result.state.collisions}</dd>
-          <dt>Shields left</dt><dd>{result.state.shields}</dd>
-          <dt>Replay checkpoint</dt>
-          <dd title={checkpointHex(result.state)}>{checkpointHex(result.state).slice(0, 18)}…</dd>
-          {receipt ? <dt>Run account</dt> : null}
-          {receipt ? <dd>{shortAddress(receipt.run)}</dd> : null}
-        </dl>
-        {receipt ? (
-          <div className="proof-links">
-            <Link href={`/proof/${receipt.run}`}>View proof</Link>
-            <a href={explorerTransaction(receipt.settleSignature)} target="_blank" rel="noreferrer">
-              Settlement on Explorer
-            </a>
-          </div>
-        ) : null}
-        <div className="actions result-actions">
-          <button className="button button-primary" type="button" onClick={onRetry}>
-            {receipt ? "Another attempt" : "Retry practice"}
-          </button>
-          <Link className="button" href="/">View cups</Link>
-        </div>
-      </div>
-    </section>
   );
 }
