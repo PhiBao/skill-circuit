@@ -18,7 +18,7 @@ export const publicConfig = {
     "Cuj97ggrhhidhbu39TijNVqE74xvKJ69gDervRUXAxGh",
   demoCupAddress:
     process.env.NEXT_PUBLIC_DEMO_CUP_ADDRESS ||
-    "27mFqxAv76Ks32qRaxqSn1a3CnzWrxAznkrc18tyrrLX",
+    "fN31RSWMnFFZXghzJp899vNGCbgmsaoWXLbjmo597Fj",
   explorerBase:
     process.env.NEXT_PUBLIC_EXPLORER_BASE || "https://explorer.solana.com",
 } as const;

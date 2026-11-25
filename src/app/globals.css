@@ -234,6 +234,11 @@ button {
   border-color: var(--timing-white);
 }
 
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
 .button-primary:hover,
 .button-primary:focus-visible {
   background: var(--verified);
@@ -371,6 +376,80 @@ button {
   gap: 12px;
   border-bottom: 1px solid var(--rule);
   padding: 8px 0;
+}
+
+.wallet-adapter-button,
+.wallet-adapter-button-trigger {
+  min-height: 48px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0 16px;
+  background: var(--board);
+  color: var(--timing-white);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.wallet-adapter-button:hover,
+.wallet-adapter-button:focus-visible {
+  border-color: var(--timing-white);
+}
+
+.wallet-adapter-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(17, 20, 23, 0.96);
+}
+
+.wallet-adapter-modal-wrapper {
+  width: min(100%, 420px);
+  border: 2px solid var(--rule);
+  border-radius: 4px;
+  background: var(--board);
+  color: var(--timing-white);
+  font-family: var(--mono);
+}
+
+.wallet-adapter-modal-title {
+  margin: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 16px;
+  font-family: var(--display);
+  font-size: 20px;
+  text-transform: uppercase;
+}
+
+.wallet-adapter-modal-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button {
+  width: 100%;
+  justify-content: flex-start;
+  background: var(--asphalt);
+}
+
+.wallet-adapter-modal-button-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--timing-white);
+  cursor: pointer;
 }
 
 .session-controls {
@@ -850,6 +929,12 @@ canvas:focus-visible {
   font-weight: 900;
   letter-spacing: 0.08em;
   transform: rotate(-4deg);
+  animation: stamp-in 140ms ease-out;
+}
+
+@keyframes stamp-in {
+  from { transform: rotate(-4deg) scale(1.1); }
+  to { transform: rotate(-4deg) scale(1); }
 }
 
 .proof-links a,
@@ -1295,6 +1380,48 @@ canvas:focus-visible {
 
 .state-panel .button {
   margin-top: 16px;
+}
+
+@media (max-width: 520px) {
+  .marquee-top {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    min-height: 0;
+    padding-top: 8px;
+  }
+
+  .wordmark {
+    font-size: 24px;
+  }
+
+  .network-tag {
+    font-size: 11px;
+    text-align: right;
+  }
+
+  .cup-strip {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    padding: 8px 0;
+    font-size: 12px;
+  }
+
+  .cup-strip strong {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .cup-strip span:last-child {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    white-space: nowrap;
+  }
+
+  .tab {
+    font-size: 11px;
+  }
 }
 
 .footer-rule {

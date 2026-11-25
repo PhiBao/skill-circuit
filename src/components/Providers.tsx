@@ -8,7 +8,6 @@ import { WalletShell } from "@/components/WalletShell";
 import { CupStatusContext, type CupStatus } from "@/components/CupStatusContext";
 import { publicConfig } from "@/lib/config";
 import { fetchCupView } from "@/lib/chain/cup-client";
-import "@solana/wallet-adapter-react-ui/styles.css";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const wallets = useMemo(
