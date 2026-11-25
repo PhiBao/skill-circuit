@@ -386,6 +386,65 @@ button {
   font-size: 12px;
 }
 
+.tower-row-pinned {
+  background: rgba(0, 194, 168, 0.08);
+  color: var(--verified);
+}
+
+.you-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.tower-more {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--timing-white);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tower-more:hover,
+.tower-more:focus-visible {
+  border-color: var(--verified);
+  color: var(--verified);
+}
+
+.tower-guest {
+  margin: 16px 0 0;
+  color: var(--ink-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.skeleton {
+  height: 16px;
+  margin-top: 12px;
+  border-left: 2px solid var(--rule);
+  background: var(--rule);
+}
+
+.skeleton-score {
+  width: 180px;
+  height: 56px;
+  margin-top: 0;
+}
+
+.skeleton-line {
+  width: 100%;
+}
+
+.skeleton-line:last-child {
+  width: 70%;
+}
+
 .footer-rule {
   margin-top: 32px;
   border-top: 2px solid var(--rule);
@@ -395,6 +454,19 @@ button {
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.cup-layout {
+  display: grid;
+  gap: 24px;
+  padding-top: 32px;
+}
+
+@media (min-width: 760px) {
+  .cup-layout {
+    grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
 }
 
 @media (min-width: 760px) {

@@ -25,7 +25,11 @@ export function configPda() {
 
 export function cupPda(sponsor: PublicKey, nonce: bigint) {
   const bytes = Buffer.alloc(8);
-  bytes.writeBigUInt64LE(nonce);
+  let value = nonce;
+  for (let index = 0; index < 8; index += 1) {
+    bytes[index] = Number(value & 0xffn);
+    value >>= 8n;
+  }
   return PublicKey.findProgramAddressSync(
     [Buffer.from("cup"), sponsor.toBuffer(), bytes],
     programId,

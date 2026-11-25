@@ -1,6 +1,22 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useCupStatus } from "@/components/CupStatusContext";
+import { formatCountdown, shortAddress } from "@/lib/format";
 
 export function Marquee() {
+  const { cup, error } = useCupStatus();
+  const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    setNow(Math.floor(Date.now() / 1000));
+    const clock = window.setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1_000);
+    return () => window.clearInterval(clock);
+  }, []);
+
+  const funded = cup ? cup.vaultBalance >= cup.prizeTotal : false;
+
   return (
     <header className="marquee">
       <div className="marquee-top">
@@ -9,10 +25,18 @@ export function Marquee() {
         </Link>
         <span className="network-tag">Solana Devnet · No Deposit</span>
       </div>
-      <div className="cup-strip">
+      <div className="cup-strip" aria-live="polite">
         <span>Today&apos;s circuit</span>
-        <strong>Cup loading</strong>
-        <span>Verified play only</span>
+        <strong>
+          {error
+            ? "Cup offline"
+            : cup
+              ? `Funded by ${shortAddress(cup.sponsor)} · ${funded ? "FUNDED" : "AWAITING FUNDING"}`
+              : "Cup loading"}
+        </strong>
+        <span>
+          {cup ? `Closes ${formatCountdown(cup.endsAt - now)} · No entry fee` : "Verified play only"}
+        </span>
       </div>
       <nav className="tabs" aria-label="Main navigation">
         <Link className="tab" href="/">Cups</Link>
