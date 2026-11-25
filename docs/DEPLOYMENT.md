@@ -1,5 +1,32 @@
 # Deployment
 
+## Web — Vercel production
+
+- Project: `kiters-projects-e9e82f9c/magicblock`
+- Production alias: https://magicblock-nu.vercel.app
+- Deployment URL: https://magicblock-470gvfh3v-kiters-projects-e9e82f9c.vercel.app
+- Deployment ID: `dpl_6gvxQXJTDidydu18PXc2kZsJMEoY`
+- Framework: Next.js 16 App Router, Node 24, `pnpm build`
+- No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
+- No API routes and no server secrets.
+
+The public variables in `.env.example` have safe defaults in `src/lib/config.ts`, so a fresh Vercel project builds and points at Solana devnet + hosted devnet ER without copying local `.env`. For explicit configuration, set every variable in `.env.example` as a Vercel environment variable.
+
+`.vercelignore` excludes local test ledgers, build output, keys, and test artifacts. The initial deployment attempt failed because a local `test-ledger/admin.rpc` socket was uploaded; excluding it resolved the failure. TypeScript for the web build excludes `tests/`, which use a generated local `target/idl` file not shipped to Vercel.
+
+### Logged-out smoke test — 2026-11-25
+
+| Check | Result |
+| --- | --- |
+| Home cup renders, funded state, seeded course, real future countdown | Pass — https://magicblock-nu.vercel.app |
+| Practice starts and runs without a wallet | Pass — `/play` → Practice instead → Start practice → "Run in progress." |
+| Proof page resolves base + ER history and prints `RECOMPUTED SCORE = 2425 · HASH MATCH` | Pass — `/proof/9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX` |
+| Rank verifier resolves funded wallet profile | Pass — `/rank/AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ` (National, 5,525 rating, 2 verified runs) |
+| Sponsor sheet loads live purse and actions | Pass — `/sponsor` |
+| Full practice completion and accessibility gates | Pass locally on the same build via `pnpm test:e2e` (8 passed, 2 skipped) |
+
+Nothing was submitted, registered, or uploaded to the hackathon platform.
+
 ## Program — Solana devnet
 
 1. Install the toolchain pinned by the build package: Rust 1.89.0, Solana CLI 3.1.9, Anchor 1.0.2.
@@ -10,11 +37,3 @@
 6. Initialize Config with the verified Circle devnet USDC mint, MagicBlock base VRF queue, and devnet-as validator identity.
 
 Never commit keypairs or deploy to mainnet from this repository.
-
-## Web — Vercel
-
-1. Use Node 24.10.0 and pnpm.
-2. Set every variable listed in `.env.example` as a Vercel environment variable.
-3. Build command: `pnpm build`.
-4. Deploy without static export so `/proof/[run]` and `/rank/[wallet]` remain shareable dynamic routes.
-5. Smoke-test logged out: home cup, practice, proof replay, rank verifier, sponsor sheet.

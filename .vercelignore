@@ -1,0 +1,11 @@
+node_modules
+.next
+target
+test-ledger
+test-results
+playwright-report
+.env
+.env.*
+!.env.example
+*.keypair.json
+keypairs
