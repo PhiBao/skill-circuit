@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 use session_keys::{SessionToken, ValidityChecker};
 
 use crate::errors::SkillCircuitError;
-use crate::game::{GameState, RULES_VERSION};
+use crate::game::{GameError, GameState, MAX_TICKS, RULES_VERSION};
 use crate::state::{
     Course, CourseState, Cup, CupState, PlayerCupEntry, PlayerProfile, Run, RunState, MAX_ATTEMPTS,
 };
@@ -108,6 +108,108 @@ pub fn authorize_run_signer<'info>(
     validate_session(session_token, signer, run.player)
 }
 
+/// Load a delegated Run without allowing Anchor to serialize it after the
+/// commit-and-undelegate CPI transfers ownership back to this program.
+pub fn read_run(run_info: &UncheckedAccount<'_>) -> Result<Run> {
+    require_keys_eq!(
+        *run_info.owner,
+        crate::ID,
+        SkillCircuitError::InvalidRunState
+    );
+    let data = run_info.try_borrow_data()?;
+    require!(
+        data.len() >= 8 + Run::INIT_SPACE && &data[..8] == Run::DISCRIMINATOR,
+        SkillCircuitError::InvalidRunState
+    );
+    let run = Run::deserialize(&mut &data[8..])?;
+    validate_run_pda(&run, run_info.key())?;
+    Ok(run)
+}
+
+pub fn validate_run_pda(run: &Run, run_key: Pubkey) -> Result<()> {
+    let (expected, _) = crate::state::run_pda(
+        &crate::ID,
+        &run.cup,
+        &run.player,
+        run.attempt,
+    );
+    require_keys_eq!(expected, run_key, SkillCircuitError::InvalidRunState);
+    Ok(())
+}
+
+pub fn game_state_from_run(run: &Run) -> Result<GameState> {
+    require_eq!(
+        run.rules_version,
+        RULES_VERSION,
+        SkillCircuitError::InvalidRunState
+    );
+    require!(run.next_tick <= MAX_TICKS, SkillCircuitError::InvalidRunState);
+    require!(run.lane <= 2, SkillCircuitError::InvalidRunState);
+    require!(run.shields <= 3, SkillCircuitError::InvalidRunState);
+
+    Ok(GameState {
+        lane: run.lane,
+        shields: run.shields,
+        score: run.score,
+        tick: run.next_tick,
+        orbs: run.orbs,
+        collisions: run.collisions,
+        invulnerable_until: run.invulnerable_until,
+        next_batch: run.next_batch,
+        checkpoint: run.checkpoint,
+        finished: run.next_tick == MAX_TICKS || run.shields == 0,
+    })
+}
+
+fn copy_game_state(run: &mut Run, game: &GameState) {
+    run.next_tick = game.tick;
+    run.next_batch = game.next_batch;
+    run.lane = game.lane;
+    run.shields = game.shields;
+    run.invulnerable_until = game.invulnerable_until;
+    run.score = game.score;
+    run.orbs = game.orbs;
+    run.collisions = game.collisions;
+    run.checkpoint = game.checkpoint;
+}
+
+/// The Rust deterministic engine is the sole authority for accepted gameplay.
+/// Work on a copy so a rejected batch cannot leave partially advanced state.
+pub fn advance_run_batch(run: &mut Run, batch_index: u16, actions: &[u8]) -> Result<()> {
+    require!(
+        run.state == RunState::Delegated,
+        SkillCircuitError::InvalidRunState
+    );
+    let mut game = game_state_from_run(run)?;
+    game.advance_batch(run.course_seed, batch_index, actions)
+        .map_err(|error| match error {
+            GameError::InvalidAction => SkillCircuitError::InvalidAction,
+            GameError::InvalidBatchLength => SkillCircuitError::InvalidBatchLength,
+            GameError::WrongBatchIndex => SkillCircuitError::WrongBatchIndex,
+            GameError::RunFinished => SkillCircuitError::RunFinished,
+        })?;
+    copy_game_state(run, &game);
+    Ok(())
+}
+
+/// Finalization is a one-way state transition. The caller must only reach the
+/// commit-and-undelegate CPI after this succeeds, so a retry cannot schedule a
+/// second undelegation for the same Run.
+pub fn finalize_state(run: &mut Run, slot: u64) -> Result<()> {
+    require!(
+        run.state == RunState::Delegated,
+        SkillCircuitError::InvalidRunState
+    );
+    require_eq!(run.finalized_slot, 0, SkillCircuitError::InvalidRunState);
+    require!(
+        run.next_tick == MAX_TICKS || run.shields == 0,
+        SkillCircuitError::RunNotFinished
+    );
+    run.state = RunState::Finalized;
+    run.finalized_slot = slot;
+    Ok(())
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn start(
     entry: &mut PlayerCupEntry,
@@ -202,6 +304,7 @@ pub fn mark_delegated(run: &mut Run) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::game::TICKS_PER_BATCH;
     use crate::state::{CONFIG_SEED, CUP_SEED, ENTRY_SEED, PROFILE_SEED, RUN_SEED};
 
     fn pubkey(byte: u8) -> Pubkey {
@@ -283,6 +386,32 @@ mod tests {
             started_slot: 0,
             finalized_slot: 0,
             rules_version: 0,
+            bump: 0,
+        }
+    }
+
+    fn active_run() -> Run {
+        let game = GameState::new(42);
+        Run {
+            player: pubkey(1),
+            cup: pubkey(4),
+            course_seed: 42,
+            attempt: 1,
+            state: RunState::Delegated,
+            session_key: pubkey(5),
+            session_token: pubkey(6),
+            next_tick: game.tick,
+            next_batch: game.next_batch,
+            lane: game.lane,
+            shields: game.shields,
+            invulnerable_until: game.invulnerable_until,
+            score: game.score,
+            orbs: game.orbs,
+            collisions: game.collisions,
+            checkpoint: game.checkpoint,
+            started_slot: 10,
+            finalized_slot: 0,
+            rules_version: RULES_VERSION,
             bump: 0,
         }
     }
@@ -506,6 +635,75 @@ mod tests {
         mark_delegated(&mut run).unwrap();
         assert_eq!(run.state, RunState::Delegated);
         assert_error_name(mark_delegated(&mut run), "InvalidRunState");
+    }
+
+    #[test]
+    fn batch_advance_matches_rust_engine_and_requires_strict_order() {
+        let mut run = active_run();
+        let actions = [0, 1, 2, 2, 1, 0, 0, 2, 1, 0];
+        let mut expected = GameState::new(run.course_seed);
+        expected.advance_batch(run.course_seed, 0, &actions).unwrap();
+
+        advance_run_batch(&mut run, 0, &actions).unwrap();
+        assert_eq!(run.next_batch, 1);
+        assert_eq!(run.next_tick, expected.tick);
+        assert_eq!(run.score, expected.score);
+        assert_eq!(run.lane, expected.lane);
+        assert_eq!(run.shields, expected.shields);
+        assert_eq!(run.orbs, expected.orbs);
+        assert_eq!(run.collisions, expected.collisions);
+        assert_eq!(run.invulnerable_until, expected.invulnerable_until);
+        assert_eq!(run.checkpoint, expected.checkpoint);
+
+        assert_error_name(advance_run_batch(&mut run, 0, &actions), "WrongBatchIndex");
+        assert_error_name(advance_run_batch(&mut run, 2, &actions), "WrongBatchIndex");
+    }
+
+    #[test]
+    fn rejected_batches_do_not_partially_advance_the_run() {
+        let cases: Vec<(u16, Vec<u8>, &str)> = vec![
+            (0, vec![], "InvalidBatchLength"),
+            (0, vec![0; TICKS_PER_BATCH as usize + 1], "InvalidBatchLength"),
+            (0, vec![0, 1, 3], "InvalidAction"),
+        ];
+        for (batch_index, actions, expected_error) in cases {
+            let mut run = active_run();
+            let checkpoint = run.checkpoint;
+            assert_error_name(
+                advance_run_batch(&mut run, batch_index, &actions),
+                expected_error,
+            );
+            assert_eq!(run.checkpoint, checkpoint);
+            assert_eq!(run.next_batch, 0);
+            assert_eq!(run.next_tick, 0);
+            assert_eq!(run.score, 0);
+            assert_eq!(run.lane, 1);
+        }
+    }
+
+    #[test]
+    fn finalization_requires_a_terminal_run_and_is_exactly_once() {
+        let mut unfinished = active_run();
+        assert_error_name(finalize_state(&mut unfinished, 100), "RunNotFinished");
+        assert_eq!(unfinished.state, RunState::Delegated);
+        assert_eq!(unfinished.finalized_slot, 0);
+
+        let mut finished = active_run();
+        finished.course_seed = 0;
+        finished.checkpoint = GameState::new(0).checkpoint;
+        let mut batch_index = 0;
+        while finished.shields > 0 {
+            advance_run_batch(&mut finished, batch_index, &[1; TICKS_PER_BATCH as usize]).unwrap();
+            batch_index += 1;
+        }
+        assert_eq!(finished.next_tick, 59);
+        assert_eq!(finished.next_batch, 6);
+
+        finalize_state(&mut finished, 123).unwrap();
+        assert_eq!(finished.state, RunState::Finalized);
+        assert_eq!(finished.finalized_slot, 123);
+        assert_error_name(finalize_state(&mut finished, 124), "InvalidRunState");
+        assert_error_name(advance_run_batch(&mut finished, 6, &[0]), "InvalidRunState");
     }
 
     #[test]

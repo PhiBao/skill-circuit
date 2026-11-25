@@ -6,6 +6,15 @@ cd "$ROOT"
 export PATH="${NODE_BIN:-$HOME/.local/node24/bin}:${ANCHOR_BIN:-$HOME/.local/anchor/bin}:${SOLANA_BIN:-$HOME/.local/share/solana/install/active_release/bin}:$PATH"
 
 TEST_PATH="${1:-tests}"
+
+# The real ER test owns its documented fully-local MagicBlock stack, including
+# the base validator on 8899. Do not start a second validator on that port.
+if [[ "$TEST_PATH" == "tests/run-batches.ts" ]]; then
+  anchor build >/dev/null
+  pnpm exec vitest run "$TEST_PATH"
+  exit
+fi
+
 WALLET="/tmp/opencode/skill-circuit-test-wallet.json"
 VALIDATOR_LOG="/tmp/opencode/skill-circuit-test-validator.log"
 

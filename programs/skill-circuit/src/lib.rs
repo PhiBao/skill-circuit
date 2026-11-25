@@ -1,8 +1,9 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
 use anchor_spl::token::{self, Mint, Token, TokenAccount};
-use ephemeral_rollups_sdk::anchor::{delegate, vrf, vrf_callback};
+use ephemeral_rollups_sdk::anchor::{commit, delegate, ephemeral, vrf, vrf_callback};
 use ephemeral_rollups_sdk::cpi::DelegateConfig;
+use ephemeral_rollups_sdk::ephem::MagicIntentBundleBuilder;
 use session_keys::SessionToken;
 
 pub mod errors;
@@ -20,6 +21,7 @@ use crate::errors::SkillCircuitError;
 
 declare_id!("5oncRto5NmbaBswisNyFJhjjUjVCXtbB3nNzAtkBdtnA");
 
+#[ephemeral]
 #[program]
 pub mod skill_circuit {
     use super::*;
@@ -129,6 +131,47 @@ pub mod skill_circuit {
                 ..Default::default()
             },
         )?;
+        Ok(())
+    }
+
+    pub fn submit_batch(
+        ctx: Context<SubmitBatch>,
+        batch_index: u16,
+        actions: Vec<u8>,
+    ) -> Result<()> {
+        let run_key = ctx.accounts.run.key();
+        let run = &mut ctx.accounts.run;
+        run::validate_run_pda(run, run_key)?;
+        run::authorize_run_signer(
+            run,
+            ctx.accounts.session_token.as_ref(),
+            &ctx.accounts.payer,
+        )?;
+        run::advance_run_batch(run, batch_index, &actions)
+    }
+
+    pub fn finalize_run(ctx: Context<FinalizeRun>) -> Result<()> {
+        let mut run_account = run::read_run(&ctx.accounts.run)?;
+        run::authorize_run_signer(
+            &run_account,
+            ctx.accounts.session_token.as_ref(),
+            &ctx.accounts.payer,
+        )?;
+        run::finalize_state(&mut run_account, Clock::get()?.slot)?;
+        {
+            let mut data = ctx.accounts.run.try_borrow_mut_data()?;
+            run_account.serialize(&mut &mut data[8..])?;
+        }
+
+        // Schedule one atomic base-layer commit and undelegation. The finalized
+        // state guard above makes a retry fail before this CPI can run again.
+        MagicIntentBundleBuilder::new(
+            ctx.accounts.payer.to_account_info(),
+            ctx.accounts.magic_context.to_account_info(),
+            ctx.accounts.magic_program.to_account_info(),
+        )
+        .commit_and_undelegate(&[ctx.accounts.run.to_account_info()])
+        .build_and_invoke()?;
         Ok(())
     }
 
@@ -410,6 +453,27 @@ pub struct DelegateRun<'info> {
         seeds = [RUN_SEED, cup.key().as_ref(), player.key().as_ref(), &[attempt]],
         bump
     )]
+    pub run: UncheckedAccount<'info>,
+    pub session_token: Option<Account<'info, SessionToken>>,
+}
+
+#[derive(Accounts)]
+pub struct SubmitBatch<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(mut)]
+    pub run: Account<'info, Run>,
+    pub session_token: Option<Account<'info, SessionToken>>,
+}
+
+#[commit]
+#[derive(Accounts)]
+pub struct FinalizeRun<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    /// CHECK: Loaded as a Run before finalization and passed untyped to the
+    /// commit-and-undelegate CPI, which restores base-layer ownership.
+    #[account(mut)]
     pub run: UncheckedAccount<'info>,
     pub session_token: Option<Account<'info, SessionToken>>,
 }

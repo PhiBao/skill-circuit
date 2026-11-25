@@ -46,4 +46,14 @@ pub enum SkillCircuitError {
     CupNotStarted,
     #[msg("Cup has not ended")]
     CupNotEnded,
+    #[msg("Invalid action")]
+    InvalidAction,
+    #[msg("Invalid batch length")]
+    InvalidBatchLength,
+    #[msg("Wrong batch index")]
+    WrongBatchIndex,
+    #[msg("Run is already finished")]
+    RunFinished,
+    #[msg("Run is not finished")]
+    RunNotFinished,
 }
