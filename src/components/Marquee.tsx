@@ -7,10 +7,9 @@ import { formatCountdown, shortAddress } from "@/lib/format";
 
 export function Marquee() {
   const { cup, error } = useCupStatus();
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
 
   useEffect(() => {
-    setNow(Math.floor(Date.now() / 1000));
     const clock = window.setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1_000);
     return () => window.clearInterval(clock);
   }, []);

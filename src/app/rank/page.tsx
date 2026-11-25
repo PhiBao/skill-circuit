@@ -17,27 +17,29 @@ export default function RankPage() {
   const [walletInput, setWalletInput] = useState("");
 
   useEffect(() => {
-    if (!publicKey) {
-      setView(null);
-      return;
-    }
+    if (!publicKey) return;
     let active = true;
-    setLoading(true);
-    setError(null);
-    void fetchRankView(publicKey.toBase58())
-      .then((next) => {
-        if (active) setView(next);
-      })
-      .catch((cause) => {
-        if (active) setError(cause instanceof Error ? cause.message : String(cause));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      setError(null);
+      void fetchRankView(publicKey.toBase58())
+        .then((next) => {
+          if (active) setView(next);
+        })
+        .catch((cause) => {
+          if (active) setError(cause instanceof Error ? cause.message : String(cause));
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }, 0);
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, [publicKey]);
+
+  const connectedView = view?.wallet === publicKey?.toBase58() ? view : null;
 
   return (
     <>
@@ -70,9 +72,9 @@ export default function RankPage() {
 
         {!loading && error ? <p className="status-error" role="alert">{error}</p> : null}
 
-        {!loading && view ? <RankPassport view={view} /> : null}
+        {!loading && connectedView ? <RankPassport view={connectedView} /> : null}
 
-        {!loading && !view ? (
+        {!loading && !connectedView ? (
           <section className="panel rank-verifier" aria-labelledby="verifier-title">
             <div className="panel-head">
               <h2 className="panel-title" id="verifier-title">Public verifier</h2>

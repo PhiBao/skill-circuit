@@ -6,6 +6,7 @@ import { fetchCupView, type CupView } from "@/lib/chain/cup-client";
 import { useCupStatus } from "@/components/CupStatusContext";
 import { formatCountdown, formatUsdc, shortAddress } from "@/lib/format";
 import { TimingTower } from "@/components/TimingTower";
+import { StatePanels } from "@/components/StatePanels";
 import { publicConfig } from "@/lib/config";
 
 const DEMO_CUP = publicConfig.demoCupAddress;
@@ -47,10 +48,11 @@ export function CupLobby() {
 
   if (error) {
     return (
-      <section className="panel">
-        <div className="panel-head"><h2 className="panel-title">Cup offline</h2></div>
-        <div className="panel-body"><p className="tower-empty">{error}</p></div>
-      </section>
+      <StatePanels
+        kind="rpc-offline"
+        actionLabel="Practice while RPC recovers"
+        href="/play"
+      />
     );
   }
 
@@ -70,6 +72,35 @@ export function CupLobby() {
 
   const funded = cup.vaultBalance >= cup.prizeTotal;
   const attemptsLeft = Math.max(0, 3 - (cup.player?.attempts ?? 0));
+
+  if (cup.courseState === "pending") {
+    return <StatePanels kind="vrf-pending" actionLabel="Check again" href="/" />;
+  }
+  if (cup.state === "closed") {
+    return (
+      <>
+        <StatePanels kind={cup.rows.length === 0 ? "no-qualifiers" : "cup-closed"} actionLabel="View portable rank" href="/rank" />
+        <div className="cup-layout">
+          <section className="panel cup-sheet" aria-labelledby="cup-title">
+            <div className="panel-head">
+              <h2 className="panel-title" id="cup-title">Sponsor purse</h2>
+              <span className="network-tag">{cup.state}</span>
+            </div>
+            <div className="panel-body">
+              <p className="slip-score">{formatUsdc(cup.prizeTotal)}</p>
+              <p className="slip-label">USDC · sponsor {shortAddress(cup.sponsor)} · {funded ? "FUNDED" : "AWAITING FUNDING"}</p>
+              <dl className="slip-table">
+                <dt>Vault balance</dt><dd>{formatUsdc(cup.vaultBalance)} USDC</dd>
+                <dt>Course</dt><dd>{cup.courseState}</dd>
+                <dt>Closes</dt><dd>{formatCountdown(cup.endsAt - now)}</dd>
+              </dl>
+            </div>
+          </section>
+          <TimingTower rows={cup.rows} playerAddress={publicKey?.toBase58()} />
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className="cup-layout">

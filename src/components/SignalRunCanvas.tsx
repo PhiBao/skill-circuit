@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   advanceTick,
-  checkpointHex,
   courseEvent,
   createGameState,
   hasObstacle,
@@ -68,10 +67,13 @@ export function SignalRunCanvas({
   const [resumeCount, setResumeCount] = useState(3);
   const [judgement, setJudgement] = useState<string | null>(null);
   const [personalBest, setPersonalBest] = useState(0);
+  const [pbBaseline, setPbBaseline] = useState(0);
 
-  onCompleteRef.current = onComplete;
-  onBatchRef.current = onBatch;
-  onErrorRef.current = onError;
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+    onBatchRef.current = onBatch;
+    onErrorRef.current = onError;
+  }, [onBatch, onComplete, onError]);
 
   const updatePhase = useCallback((next: GamePhase) => {
     phaseRef.current = next;
@@ -85,6 +87,7 @@ export function SignalRunCanvas({
 
   const startResumeCountdown = useCallback(() => {
     inputQueueRef.current = [];
+    setResumeCount(3);
     updatePhase("resume");
     resetClock();
   }, [resetClock, updatePhase]);
@@ -95,12 +98,15 @@ export function SignalRunCanvas({
   }, [startResumeCountdown]);
 
   useEffect(() => {
-    try {
-      const stored = Number(window.localStorage.getItem(BEST_KEY) || 0);
-      if (Number.isFinite(stored) && stored >= 0) setPersonalBest(stored);
-    } catch {
-      setPersonalBest(0);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        const stored = Number(window.localStorage.getItem(BEST_KEY) || 0);
+        if (Number.isFinite(stored) && stored >= 0) setPersonalBest(stored);
+      } catch {
+        setPersonalBest(0);
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -113,7 +119,6 @@ export function SignalRunCanvas({
 
   useEffect(() => {
     if (phase !== "countdown") return;
-    setStartLight(0);
     const timers = [
       window.setTimeout(() => setStartLight(1), 400),
       window.setTimeout(() => setStartLight(2), 800),
@@ -128,7 +133,6 @@ export function SignalRunCanvas({
 
   useEffect(() => {
     if (phase !== "resume") return;
-    setResumeCount(3);
     let count = 3;
     const timer = window.setInterval(() => {
       count -= 1;
@@ -291,6 +295,8 @@ export function SignalRunCanvas({
 
   const startPractice = () => {
     personalBestAtStartRef.current = personalBest;
+    setPbBaseline(personalBest);
+    setStartLight(0);
     stateRef.current = createGameState(seed);
     actionsRef.current = [];
     inputQueueRef.current = [];
@@ -326,8 +332,8 @@ export function SignalRunCanvas({
   };
 
   const secondsLeft = Math.max(0, Math.ceil((MAX_TICKS - liveState.tick) / 10));
-  const pbDelta = personalBestAtStartRef.current > 0
-    ? liveState.score - personalBestAtStartRef.current
+  const pbDelta = pbBaseline > 0
+    ? liveState.score - pbBaseline
     : null;
   const seedLabel = seed.toString(16).padStart(16, "0").slice(0, 8).toUpperCase();
 

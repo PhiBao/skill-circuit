@@ -5,23 +5,38 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useWallet, type AnchorWallet } from "@solana/wallet-adapter-react";
 import { Marquee } from "@/components/Marquee";
 import { RunStatus } from "@/components/RunStatus";
+import { StatePanels, type StateKind } from "@/components/StatePanels";
 import { TimingSlip } from "@/components/TimingSlip";
 import {
   SignalRunCanvas,
   type PracticeResult,
 } from "@/components/SignalRunCanvas";
 import { fetchCupView, type CupView } from "@/lib/chain/cup-client";
+import { baseConnection } from "@/lib/chain/connections";
 import {
+  fetchUnsettledAttempts,
   prepareVerifiedRun,
   type VerifiedRunHandle,
   type VerifiedRunReceipt,
   type VerifiedRunStatus,
 } from "@/lib/chain/run-client";
-import { useSkillSession } from "@/lib/chain/session";
+import { sessionTargetProgram, useSkillSession } from "@/lib/chain/session";
 import { publicConfig } from "@/lib/config";
 import { formatCountdown, formatUsdc, shortAddress } from "@/lib/format";
 
 const PRACTICE_SEED = 0x5eed_c0de_2026n;
+
+function classifyFailure(message: string): StateKind | null {
+  const value = message.toLowerCase();
+  if (value.includes("insufficient") && value.includes("sol")) return "insufficient-sol";
+  if (value.includes("insufficient") && value.includes("usdc")) return "insufficient-usdc";
+  if (value.includes("session")) return "session-expired";
+  if (value.includes("er") || value.includes("ephemeral")) return "er-unavailable";
+  if (value.includes("vrf") || value.includes("seed")) return "vrf-pending";
+  if (value.includes("closed") || value.includes("ended")) return "cup-closed";
+  if (value.includes("attempt")) return "abandoned-run";
+  return null;
+}
 
 export default function PlayPage() {
   const wallet = useWallet();
@@ -35,6 +50,9 @@ export default function PlayPage() {
     message: "Ready to verify",
   });
   const [error, setError] = useState<string | null>(null);
+  const [failureKind, setFailureKind] = useState<StateKind | null>(null);
+  const [abandonedAttempts, setAbandonedAttempts] = useState<number[]>([]);
+  const [abandonedWallet, setAbandonedWallet] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [runNumber, setRunNumber] = useState(1);
   const [cup, setCup] = useState<CupView | null>(null);
@@ -49,6 +67,13 @@ export default function PlayPage() {
       try {
         const view = await fetchCupView(publicConfig.demoCupAddress, wallet.publicKey?.toBase58());
         if (active) setCup(view);
+        if (active && wallet.publicKey) {
+          const attempts = await fetchUnsettledAttempts(publicConfig.demoCupAddress, wallet.publicKey);
+          if (active) {
+            setAbandonedAttempts(attempts);
+            setAbandonedWallet(wallet.publicKey.toBase58());
+          }
+        }
       } catch {
         if (active) setCup(null);
       }
@@ -65,6 +90,7 @@ export default function PlayPage() {
 
   const startPractice = () => {
     setError(null);
+    setFailureKind(null);
     setReceipt(null);
     setResult(null);
     setHandle(null);
@@ -81,12 +107,18 @@ export default function PlayPage() {
     }
     setBusy(true);
     setError(null);
+    setFailureKind(null);
     setReceipt(null);
     setResult(null);
     setRankDelta(null);
     setTowerPosition(null);
     rankBaselineRef.current = cup?.player?.bestScore ?? 0;
     try {
+      const solBalance = await baseConnection.getBalance(wallet.publicKey, "confirmed");
+      if (solBalance < 2_000_000) {
+        setFailureKind("insufficient-sol");
+        throw new Error("Insufficient devnet SOL for transaction fees");
+      }
       const prepared = await prepareVerifiedRun({
         wallet: wallet as AnchorWallet,
         session,
@@ -99,6 +131,7 @@ export default function PlayPage() {
     } catch (cause) {
       const message = cause instanceof Error ? cause.message : String(cause);
       setError(message);
+      setFailureKind((current) => current ?? classifyFailure(message));
       setStatus({ stage: "error", message });
     } finally {
       setBusy(false);
@@ -118,8 +151,26 @@ export default function PlayPage() {
 
   const failRun = useCallback((cause: Error) => {
     setError(cause.message);
+    setFailureKind(classifyFailure(cause.message));
     setStatus({ stage: "error", message: cause.message });
   }, []);
+
+  const refreshSession = useCallback(async () => {
+    if (!session.ownerPublicKey) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const created = await session.createSession(sessionTargetProgram, 5_000_000, 60);
+      if (!created?.sessionToken) throw new Error(created?.error || "Could not post a fresh session");
+      setFailureKind(null);
+      setStatus({ stage: "checking", message: "Fresh session posted" });
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : String(cause);
+      setError(message);
+    } finally {
+      setBusy(false);
+    }
+  }, [session]);
 
   const reset = () => {
     setMode("select");
@@ -127,6 +178,7 @@ export default function PlayPage() {
     setReceipt(null);
     setHandle(null);
     setError(null);
+    setFailureKind(null);
     setRankDelta(null);
     setTowerPosition(null);
     setStatus({ stage: "checking", message: "Ready to verify" });
@@ -171,6 +223,17 @@ export default function PlayPage() {
                 <p className="tower-empty">Reading the live cup…</p>
               )}
               {error ? <p className="status-error" role="alert">{error}</p> : null}
+              {failureKind ? (
+                <StatePanels
+                  kind={failureKind}
+                  actionLabel={failureKind === "insufficient-sol" ? "Open Solana faucet" : failureKind === "session-expired" ? "Post fresh session" : "Practice instead"}
+                  href={failureKind === "insufficient-sol" ? "https://faucet.solana.com" : undefined}
+                  onAction={failureKind === "session-expired" ? () => void refreshSession() : failureKind === "er-unavailable" || failureKind === "abandoned-run" ? startPractice : undefined}
+                />
+              ) : null}
+              {wallet.publicKey && abandonedWallet === wallet.publicKey.toBase58() && abandonedAttempts.length > 0 ? (
+                <StatePanels kind="abandoned-run" actionLabel="Practice instead" onAction={startPractice} />
+              ) : null}
               {busy ? <RunStatus status={status} /> : null}
               <div className="actions result-actions">
                 <button
@@ -213,6 +276,8 @@ export default function PlayPage() {
               onError={failRun}
             />
             <RunStatus status={status} error={error} />
+            {failureKind ? <StatePanels kind={failureKind} actionLabel="Practice instead" onAction={startPractice} /> : null}
+            {["finalizing", "committing", "settling"].includes(status.stage) ? <StatePanels kind="verification-pending" /> : null}
           </>
         ) : null}
 

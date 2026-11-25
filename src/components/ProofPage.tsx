@@ -15,8 +15,6 @@ export function ProofPage({ runAddress }: { runAddress: string }) {
 
   useEffect(() => {
     let active = true;
-    setProof(null);
-    setError(null);
     void fetchProofView(runAddress)
       .then((view) => {
         if (active) setProof(view);

@@ -3,6 +3,7 @@
 import type { AnchorWallet } from "@solana/wallet-adapter-react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
+import { NetworkGuard } from "@/components/NetworkGuard";
 import {
   SkillSessionProvider,
   useSkillSession,
@@ -51,6 +52,7 @@ function WalletShellInner({ children }: { children: React.ReactNode }) {
           ) : null}
         </div>
       </div>
+      <NetworkGuard />
       {children}
     </>
   );

@@ -1271,6 +1271,28 @@ canvas:focus-visible {
   }
 }
 
+.state-panel {
+  max-width: 720px;
+  margin: 24px auto 0;
+  border-left-width: 4px;
+}
+
+.state-caution {
+  border-left-color: var(--caution);
+}
+
+.state-hazard {
+  border-left-color: var(--hazard);
+}
+
+.state-verified {
+  border-left-color: var(--verified);
+}
+
+.state-panel .button {
+  margin-top: 16px;
+}
+
 .footer-rule {
   margin-top: 32px;
   border-top: 2px solid var(--rule);

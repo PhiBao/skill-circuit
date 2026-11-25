@@ -13,6 +13,7 @@ import {
   sponsorCupAction,
   type CupView,
 } from "@/lib/chain/cup-client";
+import { StatePanels } from "@/components/StatePanels";
 import { publicConfig } from "@/lib/config";
 import {
   formatCountdown,
@@ -27,26 +28,21 @@ function localInput(seconds: number) {
 }
 
 export function SponsorSheet({ wallet }: { wallet: AnchorWallet | null }) {
-  const [cupAddress, setCupAddress] = useState("");
+  const [cupAddress, setCupAddress] = useState(publicConfig.demoCupAddress);
   const [cup, setCup] = useState<CupView | null>(null);
   const [balance, setBalance] = useState<bigint>(0n);
   const [busy, setBusy] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
   const [title, setTitle] = useState("");
   const [prize, setPrize] = useState("5");
-  const [startsAt, setStartsAt] = useState("");
-  const [endsAt, setEndsAt] = useState("");
-  const [claimDeadline, setClaimDeadline] = useState("");
+  const [startsAt, setStartsAt] = useState(() => localInput(Math.floor(Date.now() / 1000) - 30));
+  const [endsAt, setEndsAt] = useState(() => localInput(Math.floor(Date.now() / 1000) + 3600));
+  const [claimDeadline, setClaimDeadline] = useState(() => localInput(Math.floor(Date.now() / 1000) + 10_800));
   const [minRating, setMinRating] = useState("0");
 
   useEffect(() => {
-    const current = Math.floor(Date.now() / 1000);
-    setStartsAt(localInput(current - 30));
-    setEndsAt(localInput(current + 3600));
-    setClaimDeadline(localInput(current + 10_800));
-    setNow(current);
     const clock = window.setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1_000);
     return () => window.clearInterval(clock);
   }, []);
@@ -62,20 +58,18 @@ export function SponsorSheet({ wallet }: { wallet: AnchorWallet | null }) {
   }, [cupAddress, wallet]);
 
   useEffect(() => {
-    if (cupAddress) return;
-    setCupAddress(publicConfig.demoCupAddress);
-  }, [cupAddress]);
-
-  useEffect(() => {
     let active = true;
-    void refresh().catch((cause) => {
-      if (active) setError(cause instanceof Error ? cause.message : String(cause));
-    });
+    const initialLoad = window.setTimeout(() => {
+      void refresh().catch((cause) => {
+        if (active) setError(cause instanceof Error ? cause.message : String(cause));
+      });
+    }, 0);
     const poll = window.setInterval(() => {
       if (cupAddress) void refresh().catch(() => undefined);
     }, 5_000);
     return () => {
       active = false;
+      window.clearTimeout(initialLoad);
       window.clearInterval(poll);
     };
   }, [cupAddress, refresh]);
@@ -195,6 +189,10 @@ export function SponsorSheet({ wallet }: { wallet: AnchorWallet | null }) {
 
           {cup ? (
             <>
+              {cup.courseState === "pending" ? <StatePanels kind="vrf-pending" actionLabel="Check again" href="/sponsor" /> : null}
+              {cup.state === "draft" && balance < cup.prizeTotal ? <StatePanels kind="insufficient-usdc" actionLabel="Open Circle faucet" href="https://faucet.circle.com" /> : null}
+              {cup.state === "closed" ? <StatePanels kind={cup.rows.length === 0 ? "no-qualifiers" : "cup-closed"} /> : null}
+              {wallet && cup.rows.some((row) => row.player === wallet.publicKey.toBase58() && row.claimed) ? <StatePanels kind="already-claimed" /> : null}
               <div className="sponsor-purse">
                 <p className="slip-score">{formatUsdc(cup.prizeTotal)}</p>
                 <p className="slip-label">

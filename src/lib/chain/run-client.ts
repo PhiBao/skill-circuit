@@ -138,7 +138,17 @@ export async function prepareVerifiedRun({
 
   onStatus({ stage: "session", message: "Preparing scoped session" });
   let activeSession = session;
-  if (!activeSession.sessionToken) {
+  let needsSession = !activeSession.sessionToken;
+  if (activeSession.sessionToken) {
+    try {
+      const info = await baseConnection.getAccountInfo(new PublicKey(activeSession.sessionToken), "confirmed");
+      const validUntil = info ? Number(info.data.readBigInt64LE(104)) : 0;
+      needsSession = validUntil <= Math.floor(Date.now() / 1000) + 120;
+    } catch {
+      needsSession = true;
+    }
+  }
+  if (needsSession) {
     const created = await activeSession.createSession(programId, 5_000_000, 60);
     if (!created?.sessionToken || !created.publicKey || !created.signTransaction || !created.sendTransaction) {
       throw new Error(created?.error || "Could not create a scoped session");
@@ -324,6 +334,20 @@ export async function prepareVerifiedRun({
 
   onStatus({ stage: "ready", message: "ER ready · no wallet popups during play", batchCount: 0 });
   return { run, attempt, seed, submitBatch, finalizeAndSettle };
+}
+
+export async function fetchUnsettledAttempts(cupAddress: string, player: PublicKey) {
+  const cupKey = new PublicKey(cupAddress);
+  const program = getProgram();
+  const unsettled: number[] = [];
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const run = runPda(cupKey, player, attempt);
+    const info = await baseConnection.getAccountInfo(run, "confirmed");
+    if (!info || !info.owner.equals(programId)) continue;
+    const account = await (program.account as any).run.fetch(run);
+    if (account.state.active !== undefined || account.state.delegated !== undefined) unsettled.push(attempt);
+  }
+  return unsettled;
 }
 
 async function submitBatchWithRetry(

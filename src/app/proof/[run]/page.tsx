@@ -6,5 +6,5 @@ export default async function ProofRunPage({
   params: Promise<{ run: string }>;
 }) {
   const { run } = await params;
-  return <ProofPage runAddress={run} />;
+  return <ProofPage key={run} runAddress={run} />;
 }
