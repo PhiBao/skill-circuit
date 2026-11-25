@@ -67,6 +67,7 @@ button {
 
 .wordmark {
   display: inline-flex;
+  min-height: 48px;
   align-items: center;
   gap: 10px;
   font-family: var(--display);
@@ -485,7 +486,7 @@ canvas:focus-visible {
   padding: 4px 8px;
   color: var(--caution);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -496,7 +497,7 @@ canvas:focus-visible {
   padding: 4px 8px;
   color: var(--verified);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -1140,6 +1141,9 @@ canvas:focus-visible {
 }
 
 .batch-row a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
   color: var(--verified);
 }
 

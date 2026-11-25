@@ -1,19 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Marquee } from "@/components/Marquee";
 import { ProofTable } from "@/components/ProofTable";
 import { ReplayPlayer } from "@/components/ReplayPlayer";
+import { StatePanels } from "@/components/StatePanels";
 import { explorerAddress } from "@/lib/chain/connections";
 import { fetchProofView, type ProofView } from "@/lib/chain/proof-client";
+import { tamperedReplayFixture } from "@/lib/game/replay-fixture";
 import { shortAddress } from "@/lib/format";
 
-export function ProofPage({ runAddress }: { runAddress: string }) {
+export function ProofPage({ runAddress, fixtureMode = false }: { runAddress: string; fixtureMode?: boolean }) {
   const [proof, setProof] = useState<ProofView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const fixture = useMemo(() => fixtureMode ? tamperedReplayFixture() : null, [fixtureMode]);
 
   useEffect(() => {
+    if (fixtureMode) return;
     let active = true;
     void fetchProofView(runAddress)
       .then((view) => {
@@ -25,7 +29,7 @@ export function ProofPage({ runAddress }: { runAddress: string }) {
     return () => {
       active = false;
     };
-  }, [runAddress]);
+  }, [fixtureMode, runAddress]);
 
   return (
     <>
@@ -45,8 +49,16 @@ export function ProofPage({ runAddress }: { runAddress: string }) {
           </div>
         </section>
 
+        {fixture ? (
+          <>
+            <p className="status-error">TEST FIXTURE — NOT A CHAIN PROOF</p>
+            <StatePanels kind="replay-mismatch" />
+            <ReplayPlayer proof={fixture} />
+          </>
+        ) : null}
+
         {error ? <p className="status-error" role="alert">{error}</p> : null}
-        {!proof && !error ? (
+        {!proof && !error && !fixture ? (
           <section className="panel proof-table" aria-busy="true">
             <div className="panel-head"><h2 className="panel-title">Reading base + ER history</h2></div>
             <div className="panel-body" aria-hidden="true">

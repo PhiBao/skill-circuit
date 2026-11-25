@@ -6,6 +6,10 @@ node_modules/
 .next/
 out/
 
+# Playwright
+playwright-report/
+test-results/
+
 # Rust / Anchor
 target/
 test-ledger/

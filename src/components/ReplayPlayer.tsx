@@ -7,9 +7,15 @@ import {
   createGameState,
   type GameState,
 } from "@/lib/game/engine";
-import type { ProofView } from "@/lib/chain/proof-client";
 
-export function ReplayPlayer({ proof }: { proof: ProofView }) {
+export interface ReplayProof {
+  seed: string;
+  score: number;
+  checkpoint: string;
+  batches: { actions: number[] }[];
+}
+
+export function ReplayPlayer({ proof }: { proof: ReplayProof }) {
   const seed = BigInt(proof.seed);
   const batches = useMemo(() => proof.batches.map((batch) => batch.actions), [proof.batches]);
   const trace = useMemo(() => {
