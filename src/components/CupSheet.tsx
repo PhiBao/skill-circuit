@@ -6,10 +6,9 @@ import { fetchCupView, type CupView } from "@/lib/chain/cup-client";
 import { useCupStatus } from "@/components/CupStatusContext";
 import { formatCountdown, formatUsdc, shortAddress } from "@/lib/format";
 import { TimingTower } from "@/components/TimingTower";
+import { publicConfig } from "@/lib/config";
 
-const DEMO_CUP =
-  process.env.NEXT_PUBLIC_DEMO_CUP_ADDRESS ||
-  "9SnXYKv7u67qfA1EMVsPterqAAZpjK7anFBq2n2WsAu";
+const DEMO_CUP = publicConfig.demoCupAddress;
 
 export function CupLobby() {
   const { publicKey } = useWallet();
