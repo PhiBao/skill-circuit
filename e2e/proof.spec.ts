@@ -1,4 +1,5 @@
 import { expect, test } from "playwright/test";
+import { readFileSync } from "node:fs";
 
 test("live proof replays all ER batches and resolves lifecycle links", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "Live RPC proof runs once on desktop.");
@@ -11,6 +12,18 @@ test("live proof replays all ER batches and resolves lifecycle links", async ({ 
     const href = await link.getAttribute("href");
     expect(href).toContain("explorer.solana.com/tx/");
   }
+
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Share proof card" }).click();
+  const download = await pending;
+  expect(download.suggestedFilename()).toMatch(/^skill-circuit-proof-.*\.png$/);
+  const path = await download.path();
+  expect(path).not.toBeNull();
+  const bytes = readFileSync(path!);
+  expect(bytes.subarray(1, 4).toString()).toBe("PNG");
+  expect(bytes.readUInt32BE(16)).toBe(1200);
+  expect(bytes.readUInt32BE(20)).toBe(630);
+  expect(bytes.length).toBeLessThan(1_000_000);
 });
 
 test("tampered fixture shows a hazard mismatch", async ({ page }, testInfo) => {

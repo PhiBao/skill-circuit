@@ -11,7 +11,7 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL: "http://localhost:3000",
-    trace: "retain-on-failure",
+    trace: "off",
     video: "off",
     screenshot: "only-on-failure",
   },

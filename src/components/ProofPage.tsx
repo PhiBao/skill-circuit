@@ -9,12 +9,21 @@ import { StatePanels } from "@/components/StatePanels";
 import { explorerAddress } from "@/lib/chain/connections";
 import { fetchProofView, type ProofView } from "@/lib/chain/proof-client";
 import { tamperedReplayFixture } from "@/lib/game/replay-fixture";
+import { checkpointHex } from "@/lib/game/engine";
+import { replayRun } from "@/lib/game/replay";
+import { proofCardData, renderProofCard, shareOrDownload } from "@/lib/share-card";
 import { shortAddress } from "@/lib/format";
 
 export function ProofPage({ runAddress, fixtureMode = false }: { runAddress: string; fixtureMode?: boolean }) {
   const [proof, setProof] = useState<ProofView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [cardStatus, setCardStatus] = useState<"idle" | "shared" | "downloaded">("idle");
   const fixture = useMemo(() => fixtureMode ? tamperedReplayFixture() : null, [fixtureMode]);
+  const proofMatch = useMemo(() => {
+    if (!proof) return null;
+    const replay = replayRun(BigInt(proof.seed), proof.batches.map((batch) => batch.actions));
+    return replay.state.score === proof.score && checkpointHex(replay.state) === proof.checkpoint;
+  }, [proof]);
 
   useEffect(() => {
     if (fixtureMode) return;
@@ -30,6 +39,27 @@ export function ProofPage({ runAddress, fixtureMode = false }: { runAddress: str
       active = false;
     };
   }, [fixtureMode, runAddress]);
+
+  const shareProofCard = async () => {
+    if (!proof || proofMatch === null) return;
+    try {
+      const canvas = renderProofCard(proofCardData(proof, proofMatch));
+      const outcome = await shareOrDownload(
+        canvas,
+        `skill-circuit-proof-${shortAddress(proof.run).replaceAll("…", "-")}.png`,
+        `Skill Circuit · verified run ${shortAddress(proof.run)}`,
+        `${proof.score.toLocaleString()} onchain score · ${proof.batches.length} ER batches · ${proofMatch ? "hash match" : "mismatch"}.`,
+      );
+      if (outcome === "cancelled") {
+        setCardStatus("idle");
+        return;
+      }
+      setCardStatus(outcome === "shared" ? "shared" : "downloaded");
+      window.setTimeout(() => setCardStatus("idle"), 1_500);
+    } catch {
+      setCardStatus("idle");
+    }
+  };
 
   return (
     <>
@@ -79,7 +109,9 @@ export function ProofPage({ runAddress, fixtureMode = false }: { runAddress: str
               </div>
               <div className="panel-body">
                 <p className="slip-score">{proof.score.toLocaleString()}</p>
-                <p className="slip-label">Onchain score · attempt {proof.attempt}</p>
+                <p className="slip-label">
+                  Onchain score · attempt {proof.attempt} · {proofMatch ? "HASH MATCH" : "MISMATCH"}
+                </p>
                 <dl className="slip-table">
                   <dt>Player</dt><dd>{shortAddress(proof.player)}</dd>
                   <dt>Run</dt><dd>{shortAddress(proof.run)}</dd>
@@ -92,6 +124,11 @@ export function ProofPage({ runAddress, fixtureMode = false }: { runAddress: str
                   <a href={explorerAddress(proof.run)} target="_blank" rel="noreferrer">
                     Run on Explorer
                   </a>
+                  {proof.state === "settled" && proofMatch ? (
+                    <button type="button" onClick={() => void shareProofCard()}>
+                      {cardStatus === "shared" ? "Card shared" : cardStatus === "downloaded" ? "Card downloaded" : "Share proof card"}
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </section>

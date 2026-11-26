@@ -29,7 +29,7 @@ Skill Circuit is a three-lane deterministic arcade game. The base layer owns the
 - **Signature game:** Signal Run v1 — 600 integer ticks, three lanes, three shields, orbs, and a chained checkpoint hash.
 - **No deposit:** players never stake or lose principal. Sponsors fund fixed USDC purses.
 - **Portable rank:** a public `PlayerProfile` PDA records rating, verified runs, best score, and podiums.
-- **Public proof:** `/proof/<run>` decodes ER history, replays inputs in-browser, and prints score/hash match or a mismatch hazard.
+- **Public proof:** `/proof/<run>` decodes ER history, replays inputs in-browser, and prints score/hash match or a mismatch hazard. Settled matching runs can export a proof card.
 
 ## MagicBlock integration map
 
@@ -55,7 +55,7 @@ Architecture: [`docs/ARCHITECTURE_DIAGRAM.svg`](docs/ARCHITECTURE_DIAGRAM.svg).
 - Timing tower: live Top 5, pinned player row, expand, and real countdowns only.
 - Timing slip: score, grade, judgements, checkpoint, rank delta, verified stamp, retry.
 - Sponsor timing sheet: create, VRF seed, fund, open, close, cancel, reclaim, entries and claims.
-- Rank passport: licence band, season lamps with text labels, bests, podiums, and public wallet verifier.
+- Rank passport: licence band, season lamps with text labels, bests, podiums, public wallet verifier, and a shareable rank card.
 - Practice is always labeled **Practice — not verified** and never writes chain state.
 
 ## Hackathon relevance

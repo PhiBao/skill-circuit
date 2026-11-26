@@ -38,3 +38,36 @@ Scope: presentation only. The deterministic Rust/TypeScript rules, action bytes,
 ### Next gap
 
 Shareable rank/proof card and a stronger player identity moment.
+
+## Cycle 2 — shareable rank and proof cards
+
+Date: 2026-11-26
+
+Deployment: `dpl_7gKDpo9dtJjAPyxbPPsoata7RMDV` → https://magicblock-nu.vercel.app
+
+### What changed
+
+- Rank passports can export or natively share a 1200×630 PNG card.
+- Proof pages can export or natively share a 1200×630 PNG card.
+- Cards carry the Skill Circuit mark, timing-pylon palette, real profile/run data, and a verifier/proof URL.
+- Proof cards are offered only for settled Runs whose replay score and checkpoint match.
+- Rank cards distinguish `VERIFIED ONCHAIN` from `PROFILE ONCHAIN` when no run has settled.
+- Native Web Share is used when the browser supports file sharing; otherwise the card downloads locally.
+
+### Evidence
+
+**Fact:** Card renderers use fetched `RankView` / `ProofView` data only. No score, rank, checkpoint, or match verdict is invented in the card layer.
+
+**Fact:** Playwright verifies both card types download as 1200×630 PNGs under 1 MB. The full suite passes 12 tests with 2 intentional skips.
+
+**Fact:** Local card previews were inspected at full size. The live deployment will replace `localhost` in the footer with the production origin.
+
+### Unverified by a person
+
+**Fact:** Native share-sheet behavior has not been tested on a physical iPhone or Android device. Automated Chromium verifies the download fallback.
+
+**Judgement:** Ask one player to share a rank card from their phone and confirm the image and link preview read clearly.
+
+### Next gap
+
+Sponsor-facing identity and campaign clarity.

@@ -6,11 +6,13 @@ import { explorerAddress } from "@/lib/chain/connections";
 import { profilePda } from "@/lib/chain/program";
 import type { RankView } from "@/lib/chain/rank-client";
 import { shortAddress } from "@/lib/format";
+import { renderRankCard, shareOrDownload } from "@/lib/share-card";
 
 const BANDS = ["Rookie", "Club", "National", "Pro", "Works", "Legend"];
 
 export function RankPassport({ view }: { view: RankView }) {
   const [copied, setCopied] = useState(false);
+  const [cardStatus, setCardStatus] = useState<"idle" | "shared" | "downloaded">("idle");
   const currentBand = BANDS.indexOf(view.band);
   const nextStart = view.nextBand?.points ?? view.ratingPoints;
   const previousStart = currentBand > 0
@@ -27,6 +29,26 @@ export function RankPassport({ view }: { view: RankView }) {
       window.setTimeout(() => setCopied(false), 1_500);
     } catch {
       setCopied(false);
+    }
+  };
+
+  const shareRankCard = async () => {
+    try {
+      const canvas = renderRankCard(view);
+      const outcome = await shareOrDownload(
+        canvas,
+        `skill-circuit-rank-${shortAddress(view.wallet).replaceAll("…", "-")}.png`,
+        `Skill Circuit · ${view.band} rank`,
+        `${view.ratingPoints.toLocaleString()} verified rating points on Skill Circuit.`,
+      );
+      if (outcome === "cancelled") {
+        setCardStatus("idle");
+        return;
+      }
+      setCardStatus(outcome === "shared" ? "shared" : "downloaded");
+      window.setTimeout(() => setCardStatus("idle"), 1_500);
+    } catch {
+      setCardStatus("idle");
     }
   };
 
@@ -100,6 +122,9 @@ export function RankPassport({ view }: { view: RankView }) {
           </a>
           <button type="button" onClick={() => void copyVerifier()}>
             {copied ? "Link copied" : "Copy verifier link"}
+          </button>
+          <button type="button" onClick={() => void shareRankCard()}>
+            {cardStatus === "shared" ? "Card shared" : cardStatus === "downloaded" ? "Card downloaded" : "Share rank card"}
           </button>
         </div>
       </div>

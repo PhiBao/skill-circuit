@@ -4,8 +4,8 @@
 
 - Project: `kiters-projects-e9e82f9c/magicblock`
 - Production alias: https://magicblock-nu.vercel.app
-- Deployment URL: https://magicblock-8nrqlm61u-kiters-projects-e9e82f9c.vercel.app
-- Deployment ID: `dpl_8a1XfWE5urtKucSsHHKLD3oBi2G6`
+- Deployment URL: https://magicblock-5y0w7sloq-kiters-projects-e9e82f9c.vercel.app
+- Deployment ID: `dpl_7gKDpo9dtJjAPyxbPPsoata7RMDV`
 - Framework: Next.js 16 App Router, Node 24, `pnpm build`
 - No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
 - No API routes and no server secrets.
@@ -32,6 +32,7 @@ The public variables in `.env.example` have safe defaults in `src/lib/config.ts`
 | Fresh live Cup `9tRwRAPSRiXBJtWyLaKkvnVHEsuWywDtsJHNS3S8at1X` | Pass — open, seeded, 5 USDC vault, real future countdown |
 | Practice audio unlock and cue dispatch | Pass — live `data-audio-state=running`, cues advance after Start |
 | Feedback controls | Pass — Sound/Haptics toggles and `P / Esc pauses` render on live build |
+| Share cards | Pass — live rank and proof cards download as 1200×630 PNGs with the production URL |
 
 Nothing was submitted, registered, or uploaded to the hackathon platform.
 
