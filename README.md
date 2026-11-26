@@ -81,6 +81,7 @@ Evidence:
 - [`docs/CLIENT_PROOF.md`](docs/CLIENT_PROOF.md) — T19 browser-client orchestration proof.
 - [`docs/SPONSOR_PROOF.md`](docs/SPONSOR_PROOF.md) — T22 sponsored cup lifecycle proof.
 - [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) — surfaces, fixes, regressions, and residual risks.
+- [`docs/UPGRADE_LOG.md`](docs/UPGRADE_LOG.md) — product upgrade cycles and unverified human-audio notes.
 - [`docs/VALIDATION.md`](docs/VALIDATION.md) — real-user validation blocker; needs founder.
 
 Real: Rust engine, VRF callback, Gum sessions, ER delegation and batches, commitment, SPL transfers, devnet RPC reads. Mocked or synthetic only where explicitly labeled: wallet-extension click journeys in E2E and the `/proof/fixture?fixture=mismatch` replay-mismatch fixture. No generated video or voiceover was produced.

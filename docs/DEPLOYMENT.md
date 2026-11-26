@@ -4,8 +4,8 @@
 
 - Project: `kiters-projects-e9e82f9c/magicblock`
 - Production alias: https://magicblock-nu.vercel.app
-- Deployment URL: https://magicblock-470gvfh3v-kiters-projects-e9e82f9c.vercel.app
-- Deployment ID: `dpl_6gvxQXJTDidydu18PXc2kZsJMEoY`
+- Deployment URL: https://magicblock-8nrqlm61u-kiters-projects-e9e82f9c.vercel.app
+- Deployment ID: `dpl_8a1XfWE5urtKucSsHHKLD3oBi2G6`
 - Framework: Next.js 16 App Router, Node 24, `pnpm build`
 - No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
 - No API routes and no server secrets.
@@ -24,6 +24,14 @@ The public variables in `.env.example` have safe defaults in `src/lib/config.ts`
 | Rank verifier resolves funded wallet profile | Pass — `/rank/AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ` (National, 5,525 rating, 2 verified runs) |
 | Sponsor sheet loads live purse and actions | Pass — `/sponsor` |
 | Full practice completion and accessibility gates | Pass locally on the same build via `pnpm test:e2e` (8 passed, 2 skipped) |
+
+### Product upgrade smoke — 2026-11-26
+
+| Check | Result |
+| --- | --- |
+| Fresh live Cup `9tRwRAPSRiXBJtWyLaKkvnVHEsuWywDtsJHNS3S8at1X` | Pass — open, seeded, 5 USDC vault, real future countdown |
+| Practice audio unlock and cue dispatch | Pass — live `data-audio-state=running`, cues advance after Start |
+| Feedback controls | Pass — Sound/Haptics toggles and `P / Esc pauses` render on live build |
 
 Nothing was submitted, registered, or uploaded to the hackathon platform.
 

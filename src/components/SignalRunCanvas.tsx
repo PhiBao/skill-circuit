@@ -12,6 +12,14 @@ import {
 } from "@/lib/game/engine";
 import { replayRun } from "@/lib/game/replay";
 import { GameControls, type GamePhase } from "@/components/GameControls";
+import { SignalAudio, type AudioCue } from "@/lib/game/audio";
+import { damp, traumaOffset } from "@/lib/game/feel";
+import {
+  defaultFeedbackSettings,
+  loadFeedbackSettings,
+  saveFeedbackSettings,
+  type FeedbackSettings,
+} from "@/lib/game/feedback-settings";
 
 const TICK_MS = 100;
 const BEST_KEY = "skill-circuit:practice-best:v1";
@@ -59,6 +67,15 @@ export function SignalRunCanvas({
   const onBatchRef = useRef(onBatch);
   const onErrorRef = useRef(onError);
   const personalBestAtStartRef = useRef(0);
+  const audioRef = useRef<SignalAudio | null>(null);
+  const feedbackRef = useRef<FeedbackSettings>(defaultFeedbackSettings);
+  const reducedMotionRef = useRef(false);
+  const renderLaneRef = useRef<number | null>(null);
+  const renderLastRef = useRef(0);
+  const traumaRef = useRef(0);
+  const hitFlashRef = useRef(0);
+  const orbBurstRef = useRef<{ lane: number; age: number } | null>(null);
+  const completionTimerRef = useRef<number | null>(null);
 
   const [phase, setPhase] = useState<GamePhase>("staging");
   const [liveState, setLiveState] = useState<GameState>(() => createGameState(seed));
@@ -68,6 +85,13 @@ export function SignalRunCanvas({
   const [judgement, setJudgement] = useState<string | null>(null);
   const [personalBest, setPersonalBest] = useState(0);
   const [pbBaseline, setPbBaseline] = useState(0);
+  const [feedback, setFeedback] = useState<FeedbackSettings>(defaultFeedbackSettings);
+  const [audioState, setAudioState] = useState<AudioContextState | "unavailable">("unavailable");
+  const [cueCount, setCueCount] = useState(0);
+  const [lastCue, setLastCue] = useState<{ name: AudioCue; tick: number } | null>(null);
+  const [lastOrbTick, setLastOrbTick] = useState<number | null>(null);
+  const [lastCrashTick, setLastCrashTick] = useState<number | null>(null);
+  const [hapticsAvailable, setHapticsAvailable] = useState(false);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -75,10 +99,79 @@ export function SignalRunCanvas({
     onErrorRef.current = onError;
   }, [onBatch, onComplete, onError]);
 
+  useEffect(() => {
+    const audio = new SignalAudio({
+      onState: setAudioState,
+      onCue: (cue) => {
+        setCueCount((count) => count + 1);
+        setLastCue({ name: cue, tick: stateRef.current.tick });
+      },
+    });
+    audioRef.current = audio;
+    return () => {
+      audio.dispose();
+      audioRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const settings = loadFeedbackSettings();
+      feedbackRef.current = settings;
+      setFeedback(settings);
+      audioRef.current?.setEnabled(settings.sound);
+      setHapticsAvailable(typeof navigator.vibrate === "function");
+      const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+      reducedMotionRef.current = media.matches;
+      const onChange = () => { reducedMotionRef.current = media.matches; };
+      media.addEventListener("change", onChange);
+      cleanupMedia = () => media.removeEventListener("change", onChange);
+    }, 0);
+    let cleanupMedia: (() => void) | undefined;
+    return () => {
+      window.clearTimeout(timer);
+      cleanupMedia?.();
+    };
+  }, []);
+
   const updatePhase = useCallback((next: GamePhase) => {
     phaseRef.current = next;
     setPhase(next);
   }, []);
+
+  const playCue = useCallback((cue: AudioCue) => {
+    audioRef.current?.play(cue);
+  }, []);
+
+  const vibrate = useCallback((pattern: number | number[]) => {
+    if (!feedbackRef.current.haptics || typeof navigator.vibrate !== "function") return;
+    navigator.vibrate(pattern);
+  }, []);
+
+  const ensureAudio = useCallback(async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.setEnabled(feedbackRef.current.sound);
+    await audio.unlock();
+    audio.play("ui");
+  }, []);
+
+  const setFeedbackOption = useCallback((key: keyof FeedbackSettings, value: boolean) => {
+    const next = { ...feedbackRef.current, [key]: value };
+    feedbackRef.current = next;
+    saveFeedbackSettings(next);
+    setFeedback(next);
+    if (key === "sound") {
+      audioRef.current?.setEnabled(value);
+      if (value) void audioRef.current?.unlock();
+    }
+  }, []);
+
+  const pauseRun = useCallback(() => {
+    if (phaseRef.current !== "running") return;
+    updatePhase("paused");
+    playCue("pause");
+  }, [playCue, updatePhase]);
 
   const resetClock = useCallback(() => {
     accumulatorRef.current = 0;
@@ -90,7 +183,8 @@ export function SignalRunCanvas({
     setResumeCount(3);
     updatePhase("resume");
     resetClock();
-  }, [resetClock, updatePhase]);
+    playCue("ui");
+  }, [playCue, resetClock, updatePhase]);
 
   const beginResume = useCallback(() => {
     if (phaseRef.current !== "running") return;
@@ -112,6 +206,7 @@ export function SignalRunCanvas({
   useEffect(() => {
     const onVisibilityChange = () => {
       if (document.visibilityState === "hidden") beginResume();
+      else void audioRef.current?.unlock();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -120,16 +215,18 @@ export function SignalRunCanvas({
   useEffect(() => {
     if (phase !== "countdown") return;
     const timers = [
-      window.setTimeout(() => setStartLight(1), 400),
-      window.setTimeout(() => setStartLight(2), 800),
-      window.setTimeout(() => setStartLight(3), 1_200),
+      window.setTimeout(() => { setStartLight(1); playCue("light"); }, 400),
+      window.setTimeout(() => { setStartLight(2); playCue("light"); }, 800),
+      window.setTimeout(() => { setStartLight(3); playCue("light"); }, 1_200),
       window.setTimeout(() => {
         updatePhase("running");
         resetClock();
+        playCue("go");
+        vibrate([25]);
       }, 1_600),
     ];
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [phase, resetClock, updatePhase]);
+  }, [phase, playCue, resetClock, updatePhase, vibrate]);
 
   useEffect(() => {
     if (phase !== "resume") return;
@@ -140,29 +237,45 @@ export function SignalRunCanvas({
         window.clearInterval(timer);
         updatePhase("running");
         resetClock();
+        playCue("go");
+        vibrate([25]);
       } else {
         setResumeCount(count);
       }
     }, 1_000);
     return () => window.clearInterval(timer);
-  }, [phase, resetClock, updatePhase]);
+  }, [phase, playCue, resetClock, updatePhase, vibrate]);
 
   const dispatchAction = useCallback((action: number) => {
     if (phaseRef.current !== "running" || finishedRef.current) return;
     inputQueueRef.current.push(action);
-  }, []);
+    playCue("move");
+    vibrate(6);
+  }, [playCue, vibrate]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.altKey || event.metaKey || event.ctrlKey) return;
-      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      const key = event.key.toLowerCase();
+      if ((key === "arrowleft" || key === "a") && phaseRef.current === "running") {
         event.preventDefault();
-        dispatchAction(event.key === "ArrowLeft" ? 1 : 2);
+        dispatchAction(1);
+      } else if ((key === "arrowright" || key === "d") && phaseRef.current === "running") {
+        event.preventDefault();
+        dispatchAction(2);
+      } else if (!event.repeat && (key === "p" || key === "escape")) {
+        if (phaseRef.current === "running") {
+          event.preventDefault();
+          pauseRun();
+        } else if (phaseRef.current === "paused") {
+          event.preventDefault();
+          startResumeCountdown();
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [dispatchAction]);
+  }, [dispatchAction, pauseRun, startResumeCountdown]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -225,11 +338,28 @@ export function SignalRunCanvas({
 
       if ((previous.tick + 1) % 6 === 0) {
         const event = courseEvent(seed, Math.floor(previous.tick / 6));
-        if (next.collisions > previous.collisions) showJudgement("CRASH");
-        else if (previous.tick < previous.invulnerableUntil && hasObstacle(event, next.lane)) {
+        if (next.collisions > previous.collisions) {
+          showJudgement("CRASH");
+          traumaRef.current = 1;
+          hitFlashRef.current = 1;
+          playCue("crash");
+          setLastCrashTick(next.tick);
+          vibrate([35, 25, 55]);
+        } else if (previous.tick < previous.invulnerableUntil && hasObstacle(event, next.lane)) {
           showJudgement("CLIP");
-        } else if (event.orbLane === next.lane) showJudgement("PERFECT LINE");
-        else showJudgement("CLEAN");
+          traumaRef.current = Math.max(traumaRef.current, 0.3);
+          hitFlashRef.current = Math.max(hitFlashRef.current, 0.45);
+          playCue("clip");
+          vibrate(12);
+        } else if (event.orbLane === next.lane) {
+          showJudgement("PERFECT LINE");
+          orbBurstRef.current = { lane: next.lane, age: 0 };
+          playCue("orb");
+          setLastOrbTick(next.tick);
+          vibrate(8);
+        } else {
+          showJudgement("CLEAN");
+        }
       }
 
       if (next.tick % TICKS_PER_BATCH === 0 || next.finished) flushBatch();
@@ -237,6 +367,11 @@ export function SignalRunCanvas({
       if (next.finished) {
         finishedRef.current = true;
         updatePhase("finished");
+        const completedCleanly = next.shields > 0;
+        if (completedCleanly) {
+          playCue("finish");
+          vibrate([20, 45, 20]);
+        }
         const batches: number[][] = [];
         for (let index = 0; index < actionsRef.current.length; index += TICKS_PER_BATCH) {
           batches.push(actionsRef.current.slice(index, index + TICKS_PER_BATCH));
@@ -250,21 +385,41 @@ export function SignalRunCanvas({
             // Practice remains usable when storage is unavailable.
           }
         }
-        try {
-          void Promise.resolve(onCompleteRef.current({
-            seed,
-            actions: [...actionsRef.current],
-            state: replay.state,
-          })).catch(reportError);
-        } catch (error) {
-          reportError(error);
-        }
+        completionTimerRef.current = window.setTimeout(() => {
+          try {
+            void Promise.resolve(onCompleteRef.current({
+              seed,
+              actions: [...actionsRef.current],
+              state: replay.state,
+            })).catch(reportError);
+          } catch (error) {
+            reportError(error);
+          }
+        }, completedCleanly ? 520 : 280);
       }
     };
 
-    const draw = () => {
+    const draw = (now: number) => {
+      const delta = renderLastRef.current === 0 ? 0 : Math.min((now - renderLastRef.current) / 1000, 0.1);
+      renderLastRef.current = now;
+      if (renderLaneRef.current === null) renderLaneRef.current = stateRef.current.lane;
+      renderLaneRef.current = damp(renderLaneRef.current, stateRef.current.lane, 30, delta);
+      traumaRef.current = Math.max(0, traumaRef.current - delta * 3.5);
+      hitFlashRef.current = Math.max(0, hitFlashRef.current - delta * 6);
+      if (orbBurstRef.current) {
+        orbBurstRef.current.age += delta;
+        if (orbBurstRef.current.age > 0.28) orbBurstRef.current = null;
+      }
+      const shake = traumaOffset(traumaRef.current, now / 1000, reducedMotionRef.current);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      drawCourse(context, width, height, stateRef.current, seed, phaseRef.current, accumulatorRef.current / TICK_MS);
+      drawCourse(context, width, height, stateRef.current, seed, phaseRef.current, accumulatorRef.current / TICK_MS, {
+        playerLane: renderLaneRef.current,
+        shakeX: shake.x,
+        shakeY: shake.y,
+        hitFlash: hitFlashRef.current,
+        orbBurst: orbBurstRef.current,
+        reducedMotion: reducedMotionRef.current,
+      });
     };
 
     const loop = (now: number) => {
@@ -279,7 +434,7 @@ export function SignalRunCanvas({
       } else {
         lastFrameRef.current = now;
       }
-      draw();
+      draw(now);
       frame = window.requestAnimationFrame(loop);
     };
     frame = window.requestAnimationFrame(loop);
@@ -290,10 +445,14 @@ export function SignalRunCanvas({
       if (judgementTimerRef.current !== null) {
         window.clearTimeout(judgementTimerRef.current);
       }
+      if (completionTimerRef.current !== null) {
+        window.clearTimeout(completionTimerRef.current);
+      }
     };
-  }, [mode, resetClock, seed, updatePhase]);
+  }, [mode, playCue, resetClock, seed, updatePhase, vibrate]);
 
   const startPractice = () => {
+    void ensureAudio();
     personalBestAtStartRef.current = personalBest;
     setPbBaseline(personalBest);
     setStartLight(0);
@@ -303,7 +462,17 @@ export function SignalRunCanvas({
     batchStartRef.current = 0;
     batchIndexRef.current = 0;
     finishedRef.current = false;
+    if (completionTimerRef.current !== null) {
+      window.clearTimeout(completionTimerRef.current);
+      completionTimerRef.current = null;
+    }
     accumulatorRef.current = 0;
+    renderLaneRef.current = stateRef.current.lane;
+    traumaRef.current = 0;
+    hitFlashRef.current = 0;
+    orbBurstRef.current = null;
+    setLastOrbTick(null);
+    setLastCrashTick(null);
     setLiveState(stateRef.current);
     setJudgement(null);
     updatePhase("countdown");
@@ -338,7 +507,18 @@ export function SignalRunCanvas({
   const seedLabel = seed.toString(16).padStart(16, "0").slice(0, 8).toUpperCase();
 
   return (
-    <section className="panel run-panel" aria-labelledby="run-title">
+    <section
+      className="panel run-panel"
+      aria-labelledby="run-title"
+      data-audio-state={audioState}
+      data-cue-count={cueCount}
+      data-last-cue={lastCue?.name ?? ""}
+      data-last-cue-tick={lastCue?.tick ?? ""}
+      data-last-orb-tick={lastOrbTick ?? ""}
+      data-last-crash-tick={lastCrashTick ?? ""}
+      data-sound-enabled={feedback.sound}
+      data-haptics-enabled={feedback.haptics}
+    >
       <div className="panel-head">
         <h2 className="panel-title" id="run-title">Signal Run</h2>
         <span className={mode === "verified" ? "verified-badge" : "practice-badge"}>
@@ -346,7 +526,7 @@ export function SignalRunCanvas({
         </span>
       </div>
       <div className="run-telemetry">
-        <div className="run-clock">
+        <div className={`run-clock${phase === "running" && secondsLeft <= 10 ? " run-clock-urgent" : ""}`}>
           <span className="run-clock-value">{String(secondsLeft).padStart(2, "0")}</span>
           <span className="run-clock-unit">SEC</span>
         </div>
@@ -363,12 +543,30 @@ export function SignalRunCanvas({
           )}
         </div>
       </div>
+      <div className="feedback-strip" aria-label="Feedback settings">
+        <button
+          type="button"
+          aria-pressed={feedback.sound}
+          onClick={() => setFeedbackOption("sound", !feedback.sound)}
+        >
+          Sound {feedback.sound ? "on" : "off"}
+        </button>
+        <button
+          type="button"
+          aria-pressed={hapticsAvailable && feedback.haptics}
+          disabled={!hapticsAvailable}
+          onClick={() => setFeedbackOption("haptics", !feedback.haptics)}
+        >
+          Haptics {!hapticsAvailable ? "unavailable" : feedback.haptics ? "on" : "off"}
+        </button>
+        <span className="feedback-hint">P / Esc pauses</span>
+      </div>
       <div className="canvas-wrap">
         <canvas
           ref={canvasRef}
           id="signal-run-canvas"
           className="signal-canvas"
-          aria-label="Three-lane Signal Run practice course"
+          aria-label={mode === "verified" ? "Three-lane verified Signal Run course" : "Three-lane Signal Run practice course"}
           data-tick={liveState.tick}
           data-lane={liveState.lane}
           data-shields={liveState.shields}
@@ -377,7 +575,7 @@ export function SignalRunCanvas({
           onPointerCancel={() => { pointerStartRef.current = null; }}
         />
         {judgement && phase === "running" ? (
-          <div className="judgement" aria-hidden="true">{judgement}</div>
+          <div className={`judgement judgement-${judgement.toLowerCase().replaceAll(" ", "-")}`} aria-hidden="true">{judgement}</div>
         ) : null}
         {phase === "staging" ? (
           <div className="run-overlay">
@@ -387,7 +585,7 @@ export function SignalRunCanvas({
               <span className="gantry-light gantry-light-go" />
             </div>
             <h3>One thumb. Three lanes. Sixty seconds.</h3>
-            <p>Tap a side, swipe, or use ← / →. Avoid kerbs. Collect teal nodes.</p>
+            <p>Tap a side, swipe, or use ← / → or A / D. Avoid kerbs. Collect teal nodes.</p>
             <button className="button button-primary" type="button" onClick={startPractice}>
               {mode === "verified" ? "Start verified run" : "Start practice"}
             </button>
@@ -425,7 +623,7 @@ export function SignalRunCanvas({
         phase={phase}
         onLeft={() => dispatchAction(1)}
         onRight={() => dispatchAction(2)}
-        onPause={() => updatePhase("paused")}
+        onPause={pauseRun}
         onResume={startResumeCountdown}
       />
       <p className="sr-only" aria-live="polite">
@@ -447,6 +645,15 @@ export function SignalRunCanvas({
   );
 }
 
+interface CourseFeel {
+  playerLane: number;
+  shakeX: number;
+  shakeY: number;
+  hitFlash: number;
+  orbBurst: { lane: number; age: number } | null;
+  reducedMotion: boolean;
+}
+
 function drawCourse(
   context: CanvasRenderingContext2D,
   width: number,
@@ -455,6 +662,7 @@ function drawCourse(
   seed: bigint,
   phase: GamePhase,
   tickProgress: number,
+  feel: CourseFeel,
 ) {
   if (width <= 0 || height <= 0) return;
   context.clearRect(0, 0, width, height);
@@ -467,6 +675,9 @@ function drawCourse(
   const hitY = height * 0.68;
   const playerY = height * 0.82;
   const blockHeight = Math.max(28, height * 0.075);
+
+  context.save();
+  context.translate(feel.shakeX, feel.shakeY);
 
   for (let lane = 0; lane < 3; lane += 1) {
     context.fillStyle = lane === 1 ? "#1b1f23" : "#171b1f";
@@ -499,6 +710,7 @@ function drawCourse(
     const event = courseEvent(seed, eventIndex);
     const progress = ((state.tick % 6) + tickProgress) / 6;
     const eventY = -blockHeight + progress * (hitY + blockHeight);
+    const pulse = feel.reducedMotion ? 1 : 1 + Math.sin(progress * Math.PI) * 0.12;
     for (let lane = 0; lane < 3; lane += 1) {
       if (!hasObstacle(event, lane)) continue;
       const x = padding + lane * laneWidth + laneWidth * 0.16;
@@ -510,17 +722,30 @@ function drawCourse(
       context.fillRect(x + 6, eventY + blockHeight / 2 - 3, blockWidth - 12, 5);
     }
     const orbX = padding + event.orbLane * laneWidth + laneWidth / 2;
+    const orbY = eventY + blockHeight / 2;
     context.fillStyle = "#00c2a8";
     context.beginPath();
-    context.arc(orbX, eventY + blockHeight / 2, Math.max(7, laneWidth * 0.09), 0, Math.PI * 2);
+    context.arc(orbX, orbY, Math.max(7, laneWidth * 0.09) * pulse, 0, Math.PI * 2);
     context.fill();
     context.fillStyle = "#f5f4ec";
     context.beginPath();
-    context.arc(orbX, eventY + blockHeight / 2, 3, 0, Math.PI * 2);
+    context.arc(orbX, orbY, 3, 0, Math.PI * 2);
     context.fill();
   }
 
-  const playerX = padding + state.lane * laneWidth + laneWidth / 2;
+  if (feel.orbBurst) {
+    const burstX = padding + feel.orbBurst.lane * laneWidth + laneWidth / 2;
+    const progress = Math.min(1, feel.orbBurst.age / 0.28);
+    context.globalAlpha = 1 - progress;
+    context.strokeStyle = "#00c2a8";
+    context.lineWidth = 3;
+    context.beginPath();
+    context.arc(burstX, hitY, feel.reducedMotion ? 12 : 8 + progress * 42, 0, Math.PI * 2);
+    context.stroke();
+    context.globalAlpha = 1;
+  }
+
+  const playerX = padding + feel.playerLane * laneWidth + laneWidth / 2;
   context.fillStyle = state.invulnerableUntil > state.tick ? "#ffb000" : "#f5f4ec";
   context.beginPath();
   context.moveTo(playerX, playerY - 17);
@@ -530,6 +755,15 @@ function drawCourse(
   context.fill();
   context.fillStyle = "#111417";
   context.fillRect(playerX - 2, playerY - 7, 4, 10);
+  context.restore();
+
+  if (!feel.reducedMotion && feel.hitFlash > 0) {
+    context.globalAlpha = Math.min(0.35, feel.hitFlash * 0.35);
+    context.strokeStyle = "#ff453a";
+    context.lineWidth = 6;
+    context.strokeRect(3, 3, width - 6, height - 6);
+    context.globalAlpha = 1;
+  }
 
   context.fillStyle = "#2e343a";
   context.fillRect(padding, height - 8, courseWidth, 3);

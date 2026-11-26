@@ -638,6 +638,49 @@ canvas:focus-visible {
   color: var(--pb-green);
 }
 
+.run-clock-urgent {
+  color: var(--caution);
+}
+
+.feedback-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--rule);
+  padding: 4px 12px;
+  background: var(--asphalt);
+}
+
+.feedback-strip button {
+  min-height: 48px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 0 12px;
+  background: var(--board);
+  color: var(--ink-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.feedback-strip button[aria-pressed="true"] {
+  border-color: var(--verified);
+  color: var(--verified);
+}
+
+.feedback-strip button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.feedback-hint {
+  margin-left: auto;
+  color: var(--ink-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
 .canvas-wrap {
   position: relative;
   background: var(--asphalt);
@@ -736,6 +779,26 @@ canvas:focus-visible {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   animation: judgement-pop 120ms ease-out;
+}
+
+.judgement-perfect-line {
+  border-color: var(--verified);
+  color: var(--verified);
+}
+
+.judgement-clean {
+  border-color: var(--timing-white);
+  color: var(--timing-white);
+}
+
+.judgement-clip {
+  border-color: var(--caution);
+  color: var(--caution);
+}
+
+.judgement-crash {
+  border-color: var(--hazard);
+  color: var(--hazard);
 }
 
 @keyframes judgement-pop {

@@ -57,9 +57,23 @@ async function completePractice(page: Page, keyboardOnly: boolean) {
   const fakeNow = await page.evaluate(() => Date.now());
   await page.clock.pauseAt(fakeNow + 1_000);
   await page.clock.runFor(700);
+  await expect(page.locator(".run-panel")).toHaveAttribute("data-audio-state", "running");
+  await expect.poll(async () => Number(await page.locator(".run-panel").getAttribute("data-cue-count"))).toBeGreaterThan(0);
 
+  let observedOrbTick = 0;
+  let observedOrbCue: { name: string; tick: number } | null = null;
   for (let step = 0; step < 700; step += 1) {
     if (await page.getByRole("heading", { name: "Practice timing slip" }).count()) break;
+    if (step === 20) {
+      await page.keyboard.press("p");
+      await expect(page.getByRole("heading", { name: "Clock held" })).toBeVisible();
+      const heldTick = await page.locator("#signal-run-canvas").getAttribute("data-tick");
+      await page.clock.runFor(500);
+      await expect(page.locator("#signal-run-canvas")).toHaveAttribute("data-tick", heldTick ?? "");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("heading", { name: "Resuming 3" })).toBeVisible();
+      await page.clock.runFor(3_000);
+    }
     const before = await page.locator("#signal-run-canvas").evaluate((canvas) => ({
       tick: Number(canvas.dataset.tick),
       lane: Number(canvas.dataset.lane),
@@ -78,6 +92,14 @@ async function completePractice(page: Page, keyboardOnly: boolean) {
       }
     }
     await page.clock.runFor(100);
+    const orbAttr = await page.locator(".run-panel").getAttribute("data-last-orb-tick");
+    if (orbAttr && Number(orbAttr) !== observedOrbTick) {
+      observedOrbTick = Number(orbAttr);
+      observedOrbCue = {
+        name: (await page.locator(".run-panel").getAttribute("data-last-cue")) ?? "",
+        tick: Number(await page.locator(".run-panel").getAttribute("data-last-cue-tick")),
+      };
+    }
     if (await page.getByRole("heading", { name: "Practice timing slip" }).count()) break;
     let after = await page.locator("#signal-run-canvas").evaluate((canvas) => Number(canvas.dataset.tick));
     while (after === before.tick && step < 699) {
@@ -87,8 +109,12 @@ async function completePractice(page: Page, keyboardOnly: boolean) {
     }
   }
 
-  await page.clock.runFor(200);
+  await page.clock.runFor(700);
   await expect(page.getByRole("heading", { name: "Practice timing slip" })).toBeVisible();
+  const orbTick = observedOrbTick;
+  expect(orbTick).toBeGreaterThan(0);
+  expect(orbTick % 6).toBe(0);
+  expect(observedOrbCue).toEqual({ name: "orb", tick: orbTick });
 
   const recorded = (await page.locator(".practice-slip").getAttribute("data-actions")) ?? "";
   const actions = [...recorded].map(Number);
