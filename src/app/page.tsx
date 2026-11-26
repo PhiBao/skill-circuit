@@ -24,9 +24,6 @@ export default function Home() {
         </section>
         <CupLobby />
         <div className="section-grid"><TimingSlip /></div>
-        <p className="footer-rule">
-          Devnet only · Test USDC has no monetary value · MagicBlock Ephemeral Rollup
-        </p>
       </main>
     </>
   );

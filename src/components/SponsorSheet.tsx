@@ -1,6 +1,7 @@
 "use client";
 
 import type { AnchorWallet } from "@solana/wallet-adapter-react";
+import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -174,10 +175,11 @@ export function SponsorSheet({ wallet }: { wallet: AnchorWallet | null }) {
             Minimum rating
             <input value={minRating} onChange={(event) => setMinRating(event.target.value)} inputMode="numeric" required />
           </label>
+          <p className="overlay-note">The program stores the title hash and terms. A signed Solana Memo carries the readable campaign identity, bound to this cup and sponsor.</p>
+          <Link className="risk-link" href="/fair-play">Read sponsor and fair-play limits</Link>
           <button className="button button-primary" type="submit" disabled={!wallet || Boolean(busy)}>
             {busy === "create cup" ? "Creating…" : "Create cup"}
           </button>
-          <p className="overlay-note">The program stores the title hash and terms. A signed Solana Memo carries the readable campaign identity, bound to this cup and sponsor.</p>
         </form>
       </section>
 

@@ -144,3 +144,38 @@ Deployment: `dpl_5HkpVmNq5eZpwAb32CAnvoc7P2xX` → https://magicblock-nu.vercel.
 ### Next gap
 
 Honest anti-abuse and mainnet-risk messaging.
+
+## Cycle 5 — fair-play and risk disclosure
+
+Date: 2026-11-26
+
+Deployment: `dpl_HH8AxjosmjzPFTzBgsTef4BdbUuc` → https://magicblock-nu.vercel.app
+
+### What changed
+
+- Added a public `/fair-play` page covering devnet-only assets, mainnet non-readiness, verified-play mechanics, wallet attempt limits, abandoned attempts, Sybil/KYC limits, RPC trust, Memo metadata, and sponsor responsibilities.
+- Added a global footer link and decision-point links on the verified-play staging sheet and sponsor creation form.
+- Changed browser metadata from “Real Prizes” to “Sponsor Purses” and made the devnet scope explicit.
+- Kept the Anchor program, session flow, ER batches, settlement, rank, proof replay, and escrow unchanged.
+
+### Evidence
+
+**Fact:** The disclosure matches existing program and client behavior: three attempts per wallet per Cup; the Top 8 leaderboard keeps at most one best row per wallet; abandoned Active/Delegated attempts remain consumed; no Sybil/KYC/personhood control; public RPC display trust; sponsor-signed Memo assertions; and no mainnet deployment.
+
+**Fact:** Lint, typecheck, 53 unit tests, and production build pass. Playwright checks the policy content, mobile overflow, browser title, and links from player, sponsor, and global footer locations; the full suite passes 20 tests with 2 intentional skips, and the final policy checks pass separately after copy refinements.
+
+**Fact:** The live policy page has no 375px overflow or browser errors. Player and sponsor links resolve to `/fair-play`, the root title says `Sponsor Purses`, the fee/mainnet/Sybil disclosures render, and the existing proof still recomputes score 2425 with HASH MATCH.
+
+### Unverified by a person
+
+**Fact:** No player or sponsor has been asked whether the disclosure is understandable or sufficient for a real participation decision.
+
+**Judgement:** Founder should read the page with one prospective sponsor and remove any wording that sounds like a mainnet, regulatory, or anti-Sybil guarantee.
+
+### Next gap
+
+### Next gap
+
+### Next gap
+
+Proof-page horizontal overflow at a 375px mobile viewport. Fix the layout without changing proof decoding or replay.

@@ -235,6 +235,10 @@ export default function PlayPage() {
                 <StatePanels kind="abandoned-run" actionLabel="Practice instead" onAction={startPractice} />
               ) : null}
               {busy ? <RunStatus status={status} /> : null}
+              <p className="overlay-note">
+                Devnet test USDC has no monetary value. Three attempts per wallet; abandoned attempts stay used. No Sybil resistance.
+              </p>
+              <Link className="risk-link" href="/fair-play">Read fair-play limits</Link>
               <div className="actions result-actions">
                 <button
                   className="button button-primary"

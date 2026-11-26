@@ -13,6 +13,7 @@ Submission deadline: **November 27, 2026 at 14:00 UTC**.
 3. Tap left/right, swipe, or use ← / →. Survive 60 seconds.
 4. Open **Rank** and paste a wallet to read its portable verified profile.
 5. Open a run proof URL to see all ER batches and the replay hash match.
+6. Read `/fair-play` for devnet, anti-abuse, RPC, sponsor, and mainnet limits.
 
 Local quick start:
 
@@ -57,6 +58,7 @@ Architecture: [`docs/ARCHITECTURE_DIAGRAM.svg`](docs/ARCHITECTURE_DIAGRAM.svg).
 - Timing slip: score, grade, judgements, checkpoint, rank delta, verified stamp, retry.
 - Sponsor timing sheet: create, VRF seed, fund, open, close, cancel, reclaim, entries and claims; signed campaign metadata appears in the purse and marquee.
 - Rank passport: licence band, season lamps with text labels, bests, podiums, public wallet verifier, a shareable rank card, and a live next-run action with cup status, attempts, countdown, and rating gate.
+- Fair play & risk: a linked disclosure covers devnet-only assets, wallet attempt limits, abandoned attempts, Sybil/KYC limits, RPC trust, sponsor responsibilities, and mainnet non-readiness.
 - Practice is always labeled **Practice — not verified** and never writes chain state.
 
 ## Hackathon relevance
@@ -102,7 +104,7 @@ This package was designed and implemented with AI assistance from discovery thro
 
 ## Security and limitations
 
-See [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md). Residual limits: devnet-only assets, no Sybil resistance, public RPC trust, no session swap after delegation, abandoned attempts consume cup attempts, and readable cup metadata is sponsor-signed Memo data rather than immutable program state.
+See [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) and the in-app [fair-play & risk page](https://magicblock-nu.vercel.app/fair-play). Residual limits: devnet-only assets, no mainnet deployment, no Sybil resistance, public RPC trust, no session swap after delegation, abandoned attempts consume cup attempts, and readable cup metadata is sponsor-signed Memo data rather than immutable program state.
 
 ## Roadmap
 
