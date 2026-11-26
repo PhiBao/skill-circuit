@@ -36,6 +36,9 @@ export function SponsorSheet({ wallet }: { wallet: AnchorWallet | null }) {
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
   const [title, setTitle] = useState("");
+  const [sponsorName, setSponsorName] = useState("");
+  const [sponsorUrl, setSponsorUrl] = useState("");
+  const [tagline, setTagline] = useState("");
   const [prize, setPrize] = useState("5");
   const [startsAt, setStartsAt] = useState(() => localInput(Math.floor(Date.now() / 1000) - 30));
   const [endsAt, setEndsAt] = useState(() => localInput(Math.floor(Date.now() / 1000) + 3600));
@@ -110,6 +113,9 @@ export function SponsorSheet({ wallet }: { wallet: AnchorWallet | null }) {
       const created = await createSponsorCup({
         wallet,
         title,
+        sponsorName,
+        sponsorUrl,
+        tagline,
         prizeTotal: parseUsdcAmount(prize),
         startsAt: Math.floor(new Date(startsAt).getTime() / 1000),
         endsAt: Math.floor(new Date(endsAt).getTime() / 1000),
@@ -134,7 +140,19 @@ export function SponsorSheet({ wallet }: { wallet: AnchorWallet | null }) {
         <form className="panel-body sponsor-form" onSubmit={(event) => void create(event)}>
           <label>
             Cup title
-            <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Daily Signal Cup" required />
+            <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Daily Signal Cup" maxLength={64} required />
+          </label>
+          <label>
+            Sponsor name
+            <input value={sponsorName} onChange={(event) => setSponsorName(event.target.value)} placeholder="Project or community" maxLength={32} required />
+          </label>
+          <label>
+            Campaign URL · optional
+            <input type="url" value={sponsorUrl} onChange={(event) => setSponsorUrl(event.target.value)} placeholder="https://" maxLength={120} />
+          </label>
+          <label>
+            Campaign line · optional
+            <input value={tagline} onChange={(event) => setTagline(event.target.value)} placeholder="One short line for players" maxLength={80} />
           </label>
           <label>
             Prize total · USDC
@@ -159,7 +177,7 @@ export function SponsorSheet({ wallet }: { wallet: AnchorWallet | null }) {
           <button className="button button-primary" type="submit" disabled={!wallet || Boolean(busy)}>
             {busy === "create cup" ? "Creating…" : "Create cup"}
           </button>
-          <p className="overlay-note">The program stores the title hash, prize split, schedule, and rating gate. Terms cannot be edited after creation.</p>
+          <p className="overlay-note">The program stores the title hash and terms. A signed Solana Memo carries the readable campaign identity, bound to this cup and sponsor.</p>
         </form>
       </section>
 
@@ -194,10 +212,17 @@ export function SponsorSheet({ wallet }: { wallet: AnchorWallet | null }) {
               {cup.state === "closed" ? <StatePanels kind={cup.rows.length === 0 ? "no-qualifiers" : "cup-closed"} /> : null}
               {wallet && cup.rows.some((row) => row.player === wallet.publicKey.toBase58() && row.claimed) ? <StatePanels kind="already-claimed" /> : null}
               <div className="sponsor-purse">
+                <p className="cup-campaign-title">{cup.metadata?.title ?? "Signal Run cup"}</p>
                 <p className="slip-score">{formatUsdc(cup.prizeTotal)}</p>
                 <p className="slip-label">
-                  USDC · sponsor {shortAddress(cup.sponsor)} · {funded ? "FUNDED" : "AWAITING FUNDING"}
+                  USDC · {cup.metadata?.sponsorName ?? shortAddress(cup.sponsor)} · {funded ? "FUNDED" : "AWAITING FUNDING"}
                 </p>
+                {cup.metadata?.tagline ? <p className="campaign-line">{cup.metadata.tagline}</p> : null}
+                {cup.metadata?.sponsorUrl ? (
+                  <a className="campaign-link" href={cup.metadata.sponsorUrl} target="_blank" rel="noreferrer">
+                    Visit sponsor campaign
+                  </a>
+                ) : null}
               </div>
               <dl className="slip-table">
                 <dt>State</dt><dd>{cup.state}</dd>

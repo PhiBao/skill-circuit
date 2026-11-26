@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { PublicKey } from "@solana/web3.js";
 import idl from "./idl/skill_circuit.json";
-import { decodeBase58, decodeBatch } from "./proof-client";
+import { decodeBase58 } from "./base58";
+import { decodeBatch } from "./proof-client";
 
 describe("proof batch decoder", () => {
   it("decodes a real ER SubmitBatch instruction", () => {

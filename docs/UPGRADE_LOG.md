@@ -71,3 +71,40 @@ Deployment: `dpl_7gKDpo9dtJjAPyxbPPsoata7RMDV` → https://magicblock-nu.vercel.
 ### Next gap
 
 Sponsor-facing identity and campaign clarity.
+
+## Cycle 3 — sponsor campaign identity
+
+Date: 2026-11-26
+
+Deployment: `dpl_6speivJmRpLCycxQfsjaoGu2JgWK` → https://magicblock-nu.vercel.app
+
+### What changed
+
+- Sponsor creation accepts a sponsor name, optional campaign URL, and one short campaign line alongside the cup title.
+- Cup creation writes the readable identity in a sponsor-signed Solana Memo in the same transaction as `create_cup`.
+- The player purse, sponsor sheet, and marquee show the verified campaign title, sponsor, funding state, tagline, and campaign link.
+- Metadata is accepted only from a successful transaction signed by the Cup sponsor and only when its cup, sponsor, and readable title hash match the Cup account.
+- The reader supports both raw base58 Memo data and the parsed Memo shape returned by MagicBlock RPC.
+- Campaign text wraps without breaking the mobile or desktop layout.
+
+### Evidence
+
+**Fact:** The Anchor program, action bytes, VRF request, Gum session, ER batches, commit/undelegate flow, settlement, rank, and escrow instructions are unchanged. The only program-adjacent addition is a standard Solana Memo instruction before `create_cup`.
+
+**Fact:** A fresh devnet Cup `GT6LTD8X8Ron5GUXUim5bfzyWQ8JxSTGuqkcV2Aj7tVY` was created with the signed Builder Sprint Cup Memo, seeded through the real VRF queue, funded with 5 devnet USDC, and opened. The local app resolves its title, sponsor, tagline, link, seeded course, vault balance, and countdown from chain state.
+
+**Fact:** Unit tests cover raw and parsed Memo payloads, sponsor/cup binding, title-hash mismatch, unsafe URL rejection, history pagination beyond 100 transactions, concurrent lookup coalescing, positive caching, retry after RPC failure, and failed/unsigned transaction rejection. Lint, typecheck, 40 unit tests, and production build pass.
+
+**Fact:** Playwright verifies the live campaign identity on mobile and desktop Chromium. The full suite passes 14 tests with 2 intentional skips; the campaign checks also pass on the final reader. A 390px viewport with 64-character title, 32-character sponsor, and 80-character unbroken tagline has no horizontal overflow.
+
+**Fact:** The production deployment resolves Builder Sprint Cup on the home and sponsor pages, exposes all four campaign fields, replays the existing proof as score 2425 with HASH MATCH, and downloads the existing rank card with no browser page errors.
+
+### Unverified by a person
+
+**Fact:** No external sponsor has reviewed the campaign form or funded a real campaign. The current sponsor wallet and Builder Sprint Cup are internal devnet fixtures, not customer validation.
+
+**Judgement:** Founder should ask one sponsor to name a campaign, set its purse and window, and confirm that the signed Memo disclosure and player-facing card are clear enough to approve in a wallet.
+
+### Next gap
+
+Player return, season, and streak signals.

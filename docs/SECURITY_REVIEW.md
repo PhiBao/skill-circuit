@@ -39,6 +39,8 @@ Evidence labels: Fact, Inference, Judgement.
 
 **Fact — React state in effects.** The new Next 16 React rules rejected synchronous `setState` inside effects and ref writes during render. Fix: lazy initializers, deferred hydration reads, keyed proof pages, and ref updates in effects. Regression: `pnpm lint` and E2E accessibility gates pass.
 
+**Fact — campaign Memo instruction shape.** MagicBlock RPC returns the Memo program as a parsed instruction whose JSON is in `instruction.parsed`, while other RPC paths expose base58 `instruction.data`. The first metadata reader only handled raw data. Fix: decode both shapes and require a successful transaction signed by the Cup sponsor before accepting metadata. The reader paginates signature history, coalesces concurrent lookups, caches only validated positive results, and retries incomplete scans. Regression: unit tests cover raw/parsed payloads, cup/sponsor/title-hash rejection, pagination, coalescing, positive caching, RPC retry, and failed/unsigned transactions; the live Builder Sprint Cup resolves its signed campaign identity.
+
 ## Residual risks
 
 - **Fact:** Devnet USDC has no monetary value and a funded devnet wallet is used for the demo.
@@ -47,4 +49,6 @@ Evidence labels: Fact, Inference, Judgement.
 - **Inference:** A wallet extension network mismatch is detectable only when the adapter exposes `getGenesisHash`; the designed wrong-network panel appears when it does.
 - **Judgement:** A session revoked after delegation cannot be swapped for a different session key without a new Run because the Run stores its session token. Validity is checked before every start so a 60-second run should not begin with a near-expired session.
 - **Fact:** An abandoned Active/Delegated attempt still consumes that cup attempt; T23 shows the state but there is no program instruction to release it.
-- **Fact:** Cup titles are stored only as SHA-256 hashes; the readable sponsor name lives in the submitted form, not onchain state.
+- **Fact:** The program stores the Cup title only as a SHA-256 hash. Readable title and sponsor identity are stored in a sponsor-signed Solana Memo; the client verifies the transaction signer, Cup address, sponsor address, and title hash before display.
+- **Fact:** Memo metadata is not immutable program state. The sponsor can publish another matching Memo, and the reader uses the newest valid one it finds. Prize terms and the program-owned title hash remain immutable.
+- **Fact:** Campaign links accept only `http://` or `https://` URLs. The app does not vet destination content; sponsors are responsible for their linked campaign.

@@ -3,6 +3,7 @@ import { PublicKey } from "@solana/web3.js";
 import idl from "./idl/skill_circuit.json";
 import { baseConnection, erConnection } from "@/lib/chain/connections";
 import { getProgram } from "@/lib/chain/program";
+import { decodeBase58 } from "@/lib/chain/base58";
 
 export interface ProofBatch {
   index: number;
@@ -37,33 +38,9 @@ export interface ProofView {
   batches: ProofBatch[];
 }
 
-const BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 const SUBMIT_BATCH_DISCRIMINATOR = Buffer.from(
   (idl.instructions as any[]).find((instruction) => instruction.name === "submit_batch").discriminator,
 );
-
-export function decodeBase58(value: string) {
-  let bytes: number[] = [];
-  for (const character of value) {
-    const digit = BASE58_ALPHABET.indexOf(character);
-    if (digit < 0) throw new Error("Invalid base58 transaction data");
-    let carry = digit;
-    for (let index = 0; index < bytes.length; index += 1) {
-      carry += bytes[index] * 58;
-      bytes[index] = carry & 0xff;
-      carry >>= 8;
-    }
-    while (carry > 0) {
-      bytes.push(carry & 0xff);
-      carry >>= 8;
-    }
-  }
-  for (const character of value) {
-    if (character !== "1") break;
-    bytes.push(0);
-  }
-  return Buffer.from(bytes.reverse());
-}
 
 function normalizeInstruction(name: string) {
   return name

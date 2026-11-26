@@ -1,0 +1,14 @@
+import { expect, test } from "playwright/test";
+
+test("live campaign identity resolves from the sponsor-signed memo", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator(".cup-campaign-title").first()).toHaveText("Builder Sprint Cup", {
+    timeout: 60_000,
+  });
+  await expect(page.getByText("Skill Circuit Demo").first()).toBeVisible();
+  await expect(page.getByText("One course. Verified skill.").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sponsor campaign" })).toHaveAttribute(
+    "href",
+    "https://magicblock-nu.vercel.app",
+  );
+});

@@ -29,6 +29,7 @@ Skill Circuit is a three-lane deterministic arcade game. The base layer owns the
 - **Signature game:** Signal Run v1 — 600 integer ticks, three lanes, three shields, orbs, and a chained checkpoint hash.
 - **No deposit:** players never stake or lose principal. Sponsors fund fixed USDC purses.
 - **Portable rank:** a public `PlayerProfile` PDA records rating, verified runs, best score, and podiums.
+- **Sponsor campaigns:** cups show a readable title, sponsor name, campaign line, and link from a sponsor-signed Solana Memo. The client checks the signer, cup, sponsor, and onchain title hash before displaying it.
 - **Public proof:** `/proof/<run>` decodes ER history, replays inputs in-browser, and prints score/hash match or a mismatch hazard. Settled matching runs can export a proof card.
 
 ## MagicBlock integration map
@@ -54,7 +55,7 @@ Architecture: [`docs/ARCHITECTURE_DIAGRAM.svg`](docs/ARCHITECTURE_DIAGRAM.svg).
 - Marquee: wordmark, live cup strip, `CUPS / PLAY / RANK` tower-header navigation.
 - Timing tower: live Top 5, pinned player row, expand, and real countdowns only.
 - Timing slip: score, grade, judgements, checkpoint, rank delta, verified stamp, retry.
-- Sponsor timing sheet: create, VRF seed, fund, open, close, cancel, reclaim, entries and claims.
+- Sponsor timing sheet: create, VRF seed, fund, open, close, cancel, reclaim, entries and claims; signed campaign metadata appears in the purse and marquee.
 - Rank passport: licence band, season lamps with text labels, bests, podiums, public wallet verifier, and a shareable rank card.
 - Practice is always labeled **Practice — not verified** and never writes chain state.
 
@@ -101,11 +102,11 @@ This package was designed and implemented with AI assistance from discovery thro
 
 ## Security and limitations
 
-See [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md). Residual limits: devnet-only assets, no Sybil resistance, public RPC trust, no session swap after delegation, abandoned attempts consume cup attempts, and titles are stored only as hashes.
+See [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md). Residual limits: devnet-only assets, no Sybil resistance, public RPC trust, no session swap after delegation, abandoned attempts consume cup attempts, and readable cup metadata is sponsor-signed Memo data rather than immutable program state.
 
 ## Roadmap
 
 1. Founder-led user and sponsor validation from `docs/VALIDATION.md`.
 2. Production mainnet decision with legal/payout review before any real value.
-3. Richer cup discovery, season history, and shareable rank card.
+3. Richer cup discovery and season history.
 4. Optional read cache only if public RPC latency becomes a problem; never a score authority.

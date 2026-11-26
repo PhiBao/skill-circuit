@@ -2,6 +2,15 @@ import { sha256 } from "@noble/hashes/sha2";
 import { BN } from "@coral-xyz/anchor";
 import { PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { baseConnection } from "@/lib/chain/connections";
+import { decodeBase58 } from "@/lib/chain/base58";
+import {
+  buildCupMetadata,
+  cupMetadataInstruction,
+  decodeCupMetadata,
+  decodeParsedCupMetadata,
+  MEMO_PROGRAM_ID,
+  type CupMetadata,
+} from "@/lib/chain/cup-metadata";
 import { publicConfig } from "@/lib/config";
 import {
   cupAccounts,
@@ -20,6 +29,7 @@ export interface CupView {
   address: string;
   sponsor: string;
   titleHash: string;
+  metadata?: CupMetadata;
   state: string;
   prizeTotal: bigint;
   prizeFirst: bigint;
@@ -40,6 +50,99 @@ export interface CupView {
   };
 }
 
+const metadataCache = new Map<string, CupMetadata>();
+const metadataMisses = new Map<string, number>();
+const metadataLookups = new Map<string, Promise<CupMetadata | undefined>>();
+const METADATA_MISS_TTL_MS = 5 * 60_000;
+const SIGNATURE_PAGE_SIZE = 100;
+
+export function fetchCupMetadata(cup: PublicKey, sponsor: string, titleHash: string) {
+  const key = cup.toBase58();
+  const cached = metadataCache.get(key);
+  if (cached) return Promise.resolve(cached);
+  if (Date.now() < (metadataMisses.get(key) ?? 0)) return Promise.resolve(undefined);
+  const pending = metadataLookups.get(key);
+  if (pending) return pending;
+
+  const lookup = loadCupMetadata(cup, sponsor, titleHash).finally(() => {
+    metadataLookups.delete(key);
+  });
+  metadataLookups.set(key, lookup);
+  return lookup;
+}
+
+async function loadCupMetadata(cup: PublicKey, sponsor: string, titleHash: string) {
+  const key = cup.toBase58();
+  const expected = { cup: key, sponsor, titleHash };
+  let before: string | undefined;
+  let unavailableTransaction = false;
+
+  try {
+    while (true) {
+      const signatures = await baseConnection.getSignaturesForAddress(cup, {
+        limit: SIGNATURE_PAGE_SIZE,
+        ...(before ? { before } : {}),
+      });
+      if (signatures.length === 0) break;
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < signatures.length) {
+          const signature = signatures[cursor].signature;
+          cursor += 1;
+          try {
+            const transaction = await baseConnection.getParsedTransaction(signature, {
+              commitment: "confirmed",
+              maxSupportedTransactionVersion: 1,
+            });
+            if (!transaction || transaction.meta?.err !== null) {
+              unavailableTransaction = true;
+              continue;
+            }
+            const sponsorSigned = transaction.transaction?.message?.accountKeys?.some((account) => {
+              const pubkey = account.pubkey as string | PublicKey;
+              const address = typeof pubkey === "string" ? pubkey : pubkey.toBase58();
+              return account.signer && address === sponsor;
+            });
+            if (!sponsorSigned) continue;
+            for (const rawInstruction of transaction.transaction?.message?.instructions ?? []) {
+              const instruction = rawInstruction as {
+                programId?: string | PublicKey;
+                parsed?: unknown;
+                data?: unknown;
+              };
+              const programId = typeof instruction.programId === "string"
+                ? instruction.programId
+                : instruction.programId?.toBase58();
+              if (programId !== MEMO_PROGRAM_ID.toBase58()) continue;
+              const metadata = typeof instruction.parsed === "string"
+                ? decodeParsedCupMetadata(instruction.parsed, expected)
+                : typeof instruction.data === "string"
+                  ? decodeCupMetadata(decodeBase58(instruction.data), expected)
+                  : null;
+              if (metadata) {
+                metadataCache.set(key, metadata);
+                return;
+              }
+            }
+          } catch {
+            unavailableTransaction = true;
+          }
+        }
+      };
+      await Promise.all(Array.from({ length: 4 }, () => worker()));
+      if (metadataCache.has(key)) return metadataCache.get(key);
+      if (signatures.length < SIGNATURE_PAGE_SIZE) break;
+      before = signatures[signatures.length - 1].signature;
+    }
+    if (!unavailableTransaction && !metadataCache.has(key)) {
+      metadataMisses.set(key, Date.now() + METADATA_MISS_TTL_MS);
+    }
+  } catch {
+    // Retry on the next poll when signature history is unavailable.
+  }
+  return metadataCache.get(key);
+}
+
 export async function fetchCupView(
   cupAddress: string,
   walletAddress?: string,
@@ -49,11 +152,14 @@ export async function fetchCupView(
   const cup = await (program.account as any).cup.fetch(cupKey);
   const sponsor = cup.sponsor as PublicKey;
   const nonce = BigInt(cup.nonce.toString());
+  const titleHash = Buffer.from(cup.titleHash).toString("hex");
+  const metadataPromise = fetchCupMetadata(cupKey, sponsor.toBase58(), titleHash);
   const { course, leaderboard, vault } = cupAccounts(sponsor, nonce);
-  const [courseAccount, board, vaultInfo] = await Promise.all([
+  const [courseAccount, board, vaultInfo, metadata] = await Promise.all([
     (program.account as any).course.fetch(course),
     (program.account as any).cupLeaderboard.fetch(leaderboard),
     baseConnection.getAccountInfo(vault),
+    metadataPromise,
   ]);
   if (!vaultInfo || !vaultInfo.owner.equals(TOKEN_PROGRAM_ID)) {
     throw new Error("Cup vault is unavailable");
@@ -95,7 +201,8 @@ export async function fetchCupView(
   return {
     address: cupAddress,
     sponsor: sponsor.toBase58(),
-    titleHash: Buffer.from(cup.titleHash).toString("hex"),
+    titleHash,
+    metadata,
     state: Object.keys(cup.state)[0],
     prizeTotal: BigInt(cup.prizeTotal.toString()),
     prizeFirst: BigInt(cup.prizeFirst.toString()),
@@ -179,6 +286,9 @@ async function waitForConfirmation(signature: string) {
 export async function createSponsorCup(params: {
   wallet: any;
   title: string;
+  sponsorName: string;
+  sponsorUrl?: string;
+  tagline?: string;
   prizeTotal: bigint;
   startsAt: number;
   endsAt: number;
@@ -190,7 +300,15 @@ export async function createSponsorCup(params: {
   const nonce = BigInt(Date.now());
   const pdas = cupAccounts(params.wallet.publicKey, nonce);
   const titleHash = Array.from(sha256(new TextEncoder().encode(params.title.trim())));
-  const signature = await program.methods
+  const metadata = buildCupMetadata({
+    cup: pdas.cup,
+    sponsor: params.wallet.publicKey,
+    title: params.title,
+    sponsorName: params.sponsorName,
+    sponsorUrl: params.sponsorUrl,
+    tagline: params.tagline,
+  });
+  const instruction = await program.methods
     .createCup(
       new BN(nonce.toString()),
       titleHash,
@@ -211,8 +329,16 @@ export async function createSponsorCup(params: {
       tokenProgram: TOKEN_PROGRAM_ID,
       systemProgram: SystemProgram.programId,
     })
-    .rpc();
-  return { ...pdas, nonce, signature };
+    .instruction();
+  const transaction = new Transaction()
+    .add(cupMetadataInstruction(metadata))
+    .add(instruction);
+  transaction.feePayer = params.wallet.publicKey;
+  transaction.recentBlockhash = (await baseConnection.getLatestBlockhash("confirmed")).blockhash;
+  const signed = await params.wallet.signTransaction(transaction);
+  const signature = await baseConnection.sendRawTransaction(signed.serialize(), { skipPreflight: false });
+  await waitForConfirmation(signature);
+  return { ...pdas, nonce, signature, metadata };
 }
 
 export async function requestCupSeed(params: { wallet: any; cup: PublicKey }) {

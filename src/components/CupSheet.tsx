@@ -72,6 +72,8 @@ export function CupLobby() {
 
   const funded = cup.vaultBalance >= cup.prizeTotal;
   const attemptsLeft = Math.max(0, 3 - (cup.player?.attempts ?? 0));
+  const campaignTitle = cup.metadata?.title ?? "Signal Run cup";
+  const sponsorLabel = cup.metadata?.sponsorName ?? shortAddress(cup.sponsor);
 
   if (cup.courseState === "pending") {
     return <StatePanels kind="vrf-pending" actionLabel="Check again" href="/" />;
@@ -87,8 +89,15 @@ export function CupLobby() {
               <span className="network-tag">{cup.state}</span>
             </div>
             <div className="panel-body">
+              <p className="cup-campaign-title">{campaignTitle}</p>
               <p className="slip-score">{formatUsdc(cup.prizeTotal)}</p>
-              <p className="slip-label">USDC · sponsor {shortAddress(cup.sponsor)} · {funded ? "FUNDED" : "AWAITING FUNDING"}</p>
+              <p className="slip-label">USDC · {sponsorLabel} · {funded ? "FUNDED" : "AWAITING FUNDING"}</p>
+              {cup.metadata?.tagline ? <p className="campaign-line">{cup.metadata.tagline}</p> : null}
+              {cup.metadata?.sponsorUrl ? (
+                <a className="campaign-link" href={cup.metadata.sponsorUrl} target="_blank" rel="noreferrer">
+                  Sponsor campaign
+                </a>
+              ) : null}
               <dl className="slip-table">
                 <dt>Vault balance</dt><dd>{formatUsdc(cup.vaultBalance)} USDC</dd>
                 <dt>Course</dt><dd>{cup.courseState}</dd>
@@ -110,10 +119,17 @@ export function CupLobby() {
           <span className="network-tag">{cup.state}</span>
         </div>
         <div className="panel-body">
+          <p className="cup-campaign-title">{campaignTitle}</p>
           <p className="slip-score">{formatUsdc(cup.prizeTotal)}</p>
           <p className="slip-label">
-            USDC · sponsor {shortAddress(cup.sponsor)} · {funded ? "FUNDED" : "AWAITING FUNDING"}
+            USDC · {sponsorLabel} · {funded ? "FUNDED" : "AWAITING FUNDING"}
           </p>
+          {cup.metadata?.tagline ? <p className="campaign-line">{cup.metadata.tagline}</p> : null}
+          {cup.metadata?.sponsorUrl ? (
+            <a className="campaign-link" href={cup.metadata.sponsorUrl} target="_blank" rel="noreferrer">
+              Sponsor campaign
+            </a>
+          ) : null}
           <dl className="slip-table">
             <dt>1st · 50%</dt>
             <dd>{formatUsdc(cup.prizeFirst)}</dd>

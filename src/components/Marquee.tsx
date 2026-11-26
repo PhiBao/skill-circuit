@@ -30,7 +30,7 @@ export function Marquee() {
           {error
             ? "Cup offline"
             : cup
-              ? `Funded by ${shortAddress(cup.sponsor)} · ${funded ? "FUNDED" : "AWAITING FUNDING"}`
+              ? `${cup.metadata?.title ?? "Signal Run cup"} · ${cup.metadata?.sponsorName ?? shortAddress(cup.sponsor)} · ${funded ? "FUNDED" : "AWAITING FUNDING"}`
               : "Cup loading"}
         </strong>
         <span>
