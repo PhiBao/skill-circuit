@@ -1305,6 +1305,16 @@ canvas:focus-visible {
   margin: 32px auto 0;
 }
 
+.proof-table .slip-table {
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+}
+
+.proof-table .slip-table dt,
+.proof-table .slip-table dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .replay-result {
   border: 1px solid var(--verified);
   padding: 12px;
@@ -1421,6 +1431,7 @@ canvas:focus-visible {
 }
 
 .batch-all .batch-row a {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 

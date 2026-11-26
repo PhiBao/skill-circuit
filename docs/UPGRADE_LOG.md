@@ -174,8 +174,39 @@ Deployment: `dpl_HH8AxjosmjzPFTzBgsTef4BdbUuc` → https://magicblock-nu.vercel.
 
 ### Next gap
 
-### Next gap
-
-### Next gap
-
 Proof-page horizontal overflow at a 375px mobile viewport. Fix the layout without changing proof decoding or replay.
+
+## Cycle 6 — proof-page mobile containment
+
+Date: 2026-11-26
+
+Deployment: `dpl_G34x1BqvtT2ESpgMmiHgg71rXurh` → https://magicblock-nu.vercel.app
+
+### What changed
+
+- Constrained proof identity tables to shrinkable columns.
+- Allowed long course seeds, ER identities, and addresses to wrap instead of widening the page.
+- Kept expanded ER batch signatures inside their grid track.
+- Added a live-proof regression check at 375px with all 60 batches expanded.
+
+### Evidence
+
+**Fact:** Proof decoding, ER history reads, replay, checkpoint comparison, lifecycle links, and proof-card rendering are unchanged. The fix is scoped CSS plus one browser assertion.
+
+**Fact:** Lint, typecheck, 53 unit tests, and production build pass. Proof E2E passes 2 tests with 2 intentional mobile skips; the desktop live-proof test now also verifies 375px containment after expanding every batch.
+
+**Fact:** Local Chromium reports `scrollWidth = clientWidth` at both 375px and 320px, including after expanding all 60 ER batches.
+
+**Fact:** The production proof page at 375px reports `scrollWidth = clientWidth = 375` with all batches expanded, recomputes score 2425 with HASH MATCH, downloads a 1200×630 proof card, and reports no browser errors.
+
+### Unverified by a person
+
+**Fact:** The containment fix has not been checked on a physical iPhone or Android browser.
+
+**Judgement:** If no further concrete defect is found, stop the hourly product loop. Founder-led player/sponsor validation and Gate 3 approval are now the dominant gaps.
+
+### Next gap
+
+### Next gap
+
+The hourly product-upgrade loop is complete. Founder-led player/sponsor validation and Gate 3 approval remain the dominant gaps; further feature work without that evidence would be speculative.

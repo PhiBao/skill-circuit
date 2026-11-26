@@ -24,6 +24,13 @@ test("live proof replays all ER batches and resolves lifecycle links", async ({ 
   expect(bytes.readUInt32BE(16)).toBe(1200);
   expect(bytes.readUInt32BE(20)).toBe(630);
   expect(bytes.length).toBeLessThan(1_000_000);
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByText("Show all 60 ER batches", { exact: true }).click();
+  await expect(page.locator(".batch-all")).toBeVisible();
+  await expect.poll(() => page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  )).toBe(false);
 });
 
 test("tampered fixture shows a hazard mismatch", async ({ page }, testInfo) => {
