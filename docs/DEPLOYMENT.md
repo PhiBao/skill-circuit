@@ -4,8 +4,8 @@
 
 - Project: `kiters-projects-e9e82f9c/magicblock`
 - Production alias: https://magicblock-nu.vercel.app
-- Deployment URL: https://magicblock-p4ykrdl3x-kiters-projects-e9e82f9c.vercel.app
-- Deployment ID: `dpl_6speivJmRpLCycxQfsjaoGu2JgWK`
+- Deployment URL: https://magicblock-qb9n55qar-kiters-projects-e9e82f9c.vercel.app
+- Deployment ID: `dpl_5HkpVmNq5eZpwAb32CAnvoc7P2xX`
 - Framework: Next.js 16 App Router, Node 24, `pnpm build`
 - No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
 - No API routes and no server secrets.
@@ -32,6 +32,7 @@ The public variables in `.env.example` have safe defaults in `src/lib/config.ts`
 | Fresh live Cup `GT6LTD8X8Ron5GUXUim5bfzyWQ8JxSTGuqkcV2Aj7tVY` | Pass — Builder Sprint Cup identity resolves from its sponsor-signed Memo; open, VRF-seeded, 5 USDC vault, real future countdown |
 | Sponsor campaign form | Pass — title, sponsor name, optional URL, and campaign line render on the live sponsor sheet |
 | Proof regression | Pass — live proof still recomputes score 2425 with HASH MATCH; rank card still downloads as a 1200×630 PNG |
+| Next-run return card | Pass — live rank shows Builder Sprint Cup, 3 recorded attempts left, countdown, score target, and `/play` action with no mobile overflow or browser errors |
 | Practice audio unlock and cue dispatch | Pass — live `data-audio-state=running`, cues advance after Start |
 | Feedback controls | Pass — Sound/Haptics toggles and `P / Esc pauses` render on live build |
 | Share cards | Pass — live rank and proof cards download as 1200×630 PNGs with the production URL |

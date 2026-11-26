@@ -7,6 +7,7 @@ import { profilePda } from "@/lib/chain/program";
 import type { RankView } from "@/lib/chain/rank-client";
 import { shortAddress } from "@/lib/format";
 import { renderRankCard, shareOrDownload } from "@/lib/share-card";
+import { ReturnCard } from "@/components/ReturnCard";
 
 const BANDS = ["Rookie", "Club", "National", "Pro", "Works", "Legend"];
 
@@ -111,6 +112,13 @@ export function RankPassport({ view }: { view: RankView }) {
           <dt>Last cup position</dt>
           <dd>{view.lastCup?.position ? `P${view.lastCup.position}` : "—"}</dd>
         </dl>
+
+        <ReturnCard
+          cup={view.currentCup}
+          ratingPoints={view.ratingPoints}
+          portableBest={view.bestScore}
+          latestProof={view.lastRun?.address ?? null}
+        />
 
         <div className="proof-links">
           <a

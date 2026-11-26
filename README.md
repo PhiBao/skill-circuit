@@ -56,7 +56,7 @@ Architecture: [`docs/ARCHITECTURE_DIAGRAM.svg`](docs/ARCHITECTURE_DIAGRAM.svg).
 - Timing tower: live Top 5, pinned player row, expand, and real countdowns only.
 - Timing slip: score, grade, judgements, checkpoint, rank delta, verified stamp, retry.
 - Sponsor timing sheet: create, VRF seed, fund, open, close, cancel, reclaim, entries and claims; signed campaign metadata appears in the purse and marquee.
-- Rank passport: licence band, season lamps with text labels, bests, podiums, public wallet verifier, and a shareable rank card.
+- Rank passport: licence band, season lamps with text labels, bests, podiums, public wallet verifier, a shareable rank card, and a live next-run action with cup status, attempts, countdown, and rating gate.
 - Practice is always labeled **Practice — not verified** and never writes chain state.
 
 ## Hackathon relevance
@@ -82,7 +82,7 @@ Evidence:
 - [`docs/CLIENT_PROOF.md`](docs/CLIENT_PROOF.md) — T19 browser-client orchestration proof.
 - [`docs/SPONSOR_PROOF.md`](docs/SPONSOR_PROOF.md) — T22 sponsored cup lifecycle proof.
 - [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) — surfaces, fixes, regressions, and residual risks.
-- [`docs/UPGRADE_LOG.md`](docs/UPGRADE_LOG.md) — product upgrade cycles and unverified human-audio notes.
+- [`docs/UPGRADE_LOG.md`](docs/UPGRADE_LOG.md) — product upgrade cycles and unverified human-validation notes.
 - [`docs/VALIDATION.md`](docs/VALIDATION.md) — real-user validation blocker; needs founder.
 
 Real: Rust engine, VRF callback, Gum sessions, ER delegation and batches, commitment, SPL transfers, devnet RPC reads. Mocked or synthetic only where explicitly labeled: wallet-extension click journeys in E2E and the `/proof/fixture?fixture=mismatch` replay-mismatch fixture. No generated video or voiceover was produced.

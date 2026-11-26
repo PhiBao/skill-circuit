@@ -5,6 +5,9 @@ import {
   getProgram,
   profilePda,
 } from "@/lib/chain/program";
+import { fetchCupView } from "@/lib/chain/cup-client";
+import { publicConfig } from "@/lib/config";
+import type { ReturnCupView } from "@/lib/return-signal";
 
 export interface RankView {
   wallet: string;
@@ -26,6 +29,7 @@ export interface RankView {
     attempts: number;
     settledRuns: number;
   } | null;
+  currentCup: ReturnCupView | null;
 }
 
 const BANDS = [
@@ -45,6 +49,29 @@ export function bandFor(ratingPoints: number) {
   return { band: BANDS[index], nextBand: BANDS[index + 1] ?? null };
 }
 
+async function fetchReturnCup(walletAddress: string): Promise<ReturnCupView | null> {
+  try {
+    const cup = await fetchCupView(publicConfig.demoCupAddress, walletAddress);
+    return {
+      address: cup.address,
+      title: cup.metadata?.title ?? "Signal Run cup",
+      sponsor: cup.sponsor,
+      sponsorName: cup.metadata?.sponsorName ?? null,
+      state: cup.state,
+      courseState: cup.courseState,
+      endsAt: cup.endsAt,
+      funded: cup.vaultBalance >= cup.prizeTotal,
+      minRatingPoints: cup.minRatingPoints,
+      attempts: cup.player?.attempts ?? 0,
+      settledRuns: cup.player?.settledRuns ?? 0,
+      bestScore: cup.player?.bestScore ?? 0,
+      position: cup.rows.find((row) => row.player === walletAddress)?.position ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchRankView(walletAddress: string): Promise<RankView | null> {
   const wallet = new PublicKey(walletAddress);
   const program = getProgram();
@@ -57,6 +84,7 @@ export async function fetchRankView(walletAddress: string): Promise<RankView | n
 
   const ratingPoints = Number(profile.ratingPoints);
   const { band, nextBand } = bandFor(ratingPoints);
+  const currentCupPromise = fetchReturnCup(walletAddress);
   let lastRun: RankView["lastRun"] = null;
   let lastCup: RankView["lastCup"] = null;
 
@@ -97,5 +125,6 @@ export async function fetchRankView(walletAddress: string): Promise<RankView | n
     nextBand,
     lastRun,
     lastCup,
+    currentCup: await currentCupPromise,
   };
 }

@@ -108,3 +108,39 @@ Deployment: `dpl_6speivJmRpLCycxQfsjaoGu2JgWK` → https://magicblock-nu.vercel.
 ### Next gap
 
 Player return, season, and streak signals.
+
+## Cycle 4 — next-run return signal
+
+Date: 2026-11-26
+
+Deployment: `dpl_5HkpVmNq5eZpwAb32CAnvoc7P2xX` → https://magicblock-nu.vercel.app
+
+### What changed
+
+- Rank passports now include a live **Next run** card for the configured demo Cup.
+- The card shows campaign identity, sponsor, recorded attempts left, close countdown, current placement or cup best, and an honest score target.
+- It distinguishes an open playable Cup from an unsettled earlier attempt, exhausted attempts, a rating gate, a closed/unfunded/unseeded Cup, and unavailable RPC data.
+- The action routes to verified play, run review, the latest proof, or practice according to the real Cup state.
+- No streak, season, activity date, or score is inferred from local storage or invented data.
+
+### Evidence
+
+**Fact:** The card is derived from the existing `PlayerProfile`, current `Cup`, `PlayerCupEntry`, and leaderboard reads. The Anchor program, action bytes, VRF flow, Gum session, ER batches, commit/undelegate, settlement, and proof format are unchanged.
+
+**Fact:** Unit tests cover ready, unsettled, exhausted, rating-gated, waiting, unavailable, boundary-time, and score-target cases, plus absent-entry versus RPC/decode failure handling and passport survival when the current cup is unreadable. Lint, typecheck, 53 unit tests, and production build pass.
+
+**Fact:** The local mobile and desktop card render without horizontal overflow and expose a direct action. Playwright verifies the live campaign identity, recorded attempts, countdown, action destination, and no horizontal overflow; the full suite passes 16 tests with 2 intentional skips.
+
+**Fact:** The countdown updates every second. Cup, attempt, settlement, and funding state are a page-load snapshot and can remain stale until reload; public RPC consistency is still trusted for display.
+
+**Fact:** The production rank page shows Builder Sprint Cup as open, with 3 recorded attempts left, a live countdown, a first-score target, and a `/play` action. Mobile smoke finds no overflow or browser errors, and the existing proof still recomputes score 2425 with HASH MATCH.
+
+### Unverified by a person
+
+**Fact:** No player has been observed returning from a rank passport through the new card. The signal is engineering evidence, not measured retention.
+
+**Judgement:** Founder should watch one player open their rank after a run and record whether the next action is obvious without explanation.
+
+### Next gap
+
+Honest anti-abuse and mainnet-risk messaging.

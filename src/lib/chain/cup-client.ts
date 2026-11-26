@@ -45,6 +45,7 @@ export interface CupView {
   rows: { position: number; player: string; score: number; claimed: boolean; run: string }[];
   player?: {
     attempts: number;
+    settledRuns: number;
     bestScore: number;
     ratingPoints: number;
   };
@@ -183,18 +184,21 @@ export async function fetchCupView(
       entryPda(cupKey, wallet),
       profilePda(wallet),
     ];
-    try {
+    const entryInfo = await baseConnection.getAccountInfo(entryAddress, "confirmed");
+    if (!entryInfo) {
+      player = { attempts: 0, settledRuns: 0, bestScore: 0, ratingPoints: 0 };
+    } else {
+      if (!entryInfo.owner.equals(programId)) throw new Error("Cup entry account is invalid");
       const [entry, profile] = await Promise.all([
         (program.account as any).playerCupEntry.fetch(entryAddress),
         (program.account as any).playerProfile.fetch(profileAddress),
       ]);
       player = {
         attempts: Number(entry.attempts),
+        settledRuns: Number(entry.settledRuns),
         bestScore: Number(entry.bestScore),
         ratingPoints: Number(profile.ratingPoints),
       };
-    } catch {
-      player = { attempts: 0, bestScore: 0, ratingPoints: 0 };
     }
   }
 

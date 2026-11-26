@@ -2,7 +2,7 @@
 
 Scope: Anchor program, sponsor escrow, Gum sessions, ER batches, VRF callback, claims, and browser trust boundaries.
 
-Review date: 2026-11-25
+Review date: 2026-11-25 (updated 2026-11-26)
 
 Verification: `pnpm test:program tests/security-negative.ts` passed (1 real local-stack test, 359s); `cargo test -p skill-circuit` passed (41 unit tests + 2 golden-vector tests).
 Evidence labels: Fact, Inference, Judgement.
@@ -40,6 +40,8 @@ Evidence labels: Fact, Inference, Judgement.
 **Fact — React state in effects.** The new Next 16 React rules rejected synchronous `setState` inside effects and ref writes during render. Fix: lazy initializers, deferred hydration reads, keyed proof pages, and ref updates in effects. Regression: `pnpm lint` and E2E accessibility gates pass.
 
 **Fact — campaign Memo instruction shape.** MagicBlock RPC returns the Memo program as a parsed instruction whose JSON is in `instruction.parsed`, while other RPC paths expose base58 `instruction.data`. The first metadata reader only handled raw data. Fix: decode both shapes and require a successful transaction signed by the Cup sponsor before accepting metadata. The reader paginates signature history, coalesces concurrent lookups, caches only validated positive results, and retries incomplete scans. Regression: unit tests cover raw/parsed payloads, cup/sponsor/title-hash rejection, pagination, coalescing, positive caching, RPC retry, and failed/unsigned transactions; the live Builder Sprint Cup resolves its signed campaign identity.
+
+**Fact — cup player read fallback.** A failed `PlayerCupEntry` or `PlayerProfile` read was treated like an absent entry, inventing zero attempts and a playable next-run state. Fix: check the entry account first; only a genuinely absent entry becomes zero state, while RPC, owner, decode, and profile failures propagate to the read-only return card, which degrades to `Cup offline`. Regression: unit tests cover absent entry, RPC failure, decode failure, settled-run mapping, and passport survival when the current cup is unreadable.
 
 ## Residual risks
 
