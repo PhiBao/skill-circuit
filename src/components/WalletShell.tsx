@@ -2,7 +2,7 @@
 
 import type { AnchorWallet } from "@solana/wallet-adapter-react";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
+import { WalletControl } from "@/components/WalletControl";
 import { NetworkGuard } from "@/components/NetworkGuard";
 import {
   SkillSessionProvider,
@@ -26,11 +26,18 @@ function WalletShellInner({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className="wallet-bar">
-        <WalletMultiButton />
-        <div className="session-controls" aria-live="polite">
+        <div className="wallet-connect">
+          <WalletControl />
+        </div>
+        <div className="session-status" aria-live="polite">
           <span className="network-tag">
             {session.sessionToken ? "Session posted · no popups" : "Wallet session required"}
           </span>
+          {session.error ? (
+            <span className="session-error">{String(session.error)}</span>
+          ) : null}
+        </div>
+        <div className="session-action">
           {session.sessionToken ? (
             <button className="button" type="button" onClick={() => void session.revokeSession()}>
               Revoke session
@@ -47,9 +54,6 @@ function WalletShellInner({ children }: { children: React.ReactNode }) {
               {session.isLoading ? "Posting session…" : "Create session"}
             </button>
           )}
-          {session.error ? (
-            <span className="session-error">{String(session.error)}</span>
-          ) : null}
         </div>
       </div>
       <NetworkGuard />

@@ -236,3 +236,30 @@ Deployment: `dpl_4xQ6FmE7pxfTNtjS5m93RbiyK31k` → https://magicblock-nu.vercel.
 **Fact:** No human designer has reviewed the revised navigation treatment.
 
 **Judgement:** The screenshot fix is complete; further visual changes should wait for direct player or founder feedback.
+
+## Manual polish — header alignment and wallet controls
+
+Date: 2026-11-26
+
+Deployment: `dpl_2NFbmFP1aUGaawt9RJYgpPMXHSeJ` → https://magicblock-nu.vercel.app
+
+### What changed
+
+- Replaced the inaccessible wallet dropdown with a native-button menu supporting focus movement, Escape, arrow keys, click-outside close, copy, change-wallet, and disconnect actions.
+- Rebuilt the wallet bar into aligned wallet, session-status, and session-action zones with responsive mobile stacking.
+- Turned CUPS/PLAY/RANK into equal centered containers with a Play accent and an explicit current-page state.
+- Added `aria-current="page"` for the active Cups, Play, or Rank destination.
+
+### Evidence
+
+**Fact:** The header change is presentation-only. Wallet connection, session creation/revocation, Cup reads, gameplay, and proof logic are unchanged.
+
+**Fact:** Navigation E2E verifies the closed dropdown is hidden, all three tabs are centered with 48px minimum height, current-page semantics work, and 320px layout has no horizontal overflow. The full suite passes 22 tests with 2 intentional skips. Lint, typecheck, 54 unit tests, production build, and independent review pass.
+
+**Fact:** Live desktop and 390px smoke confirms the wallet menu is closed, Cups is current, all three navigation containers are centered, the Play accent is distinct, and the page has no horizontal overflow.
+
+### Unverified by a person
+
+**Fact:** Connected-wallet dropdown behavior has not been manually tested with Phantom or Solflare on a physical device.
+
+**Judgement:** The disconnected-header bug from the screenshot is fixed; connected-wallet interaction should be included in the next manual device pass.

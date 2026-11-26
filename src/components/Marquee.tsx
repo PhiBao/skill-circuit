@@ -1,13 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCupStatus } from "@/components/CupStatusContext";
 import { formatCupWindow, shortAddress } from "@/lib/format";
 
 export function Marquee() {
   const { cup, error } = useCupStatus();
+  const pathname = usePathname();
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  const current = pathname === "/"
+    ? "cups"
+    : pathname.startsWith("/play")
+      ? "play"
+      : pathname.startsWith("/rank")
+        ? "rank"
+        : null;
 
   useEffect(() => {
     const clock = window.setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1_000);
@@ -38,9 +47,27 @@ export function Marquee() {
         </span>
       </div>
       <nav className="tabs" aria-label="Main navigation">
-        <Link className="tab" href="/">Cups</Link>
-        <Link className="tab tab-primary" href="/play">Play</Link>
-        <Link className="tab" href="/rank">Rank</Link>
+        <Link
+          className={`tab${current === "cups" ? " tab-current" : ""}`}
+          href="/"
+          aria-current={current === "cups" ? "page" : undefined}
+        >
+          Cups
+        </Link>
+        <Link
+          className={`tab tab-primary${current === "play" ? " tab-current" : ""}`}
+          href="/play"
+          aria-current={current === "play" ? "page" : undefined}
+        >
+          Play
+        </Link>
+        <Link
+          className={`tab${current === "rank" ? " tab-current" : ""}`}
+          href="/rank"
+          aria-current={current === "rank" ? "page" : undefined}
+        >
+          Rank
+        </Link>
       </nav>
     </header>
   );
