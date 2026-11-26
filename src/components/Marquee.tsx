@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCupStatus } from "@/components/CupStatusContext";
-import { formatCountdown, shortAddress } from "@/lib/format";
+import { formatCupWindow, shortAddress } from "@/lib/format";
 
 export function Marquee() {
   const { cup, error } = useCupStatus();
@@ -34,7 +34,7 @@ export function Marquee() {
               : "Cup loading"}
         </strong>
         <span>
-          {cup ? `Closes ${formatCountdown(cup.endsAt - now)} · No entry fee` : "Verified play only"}
+          {cup ? `${formatCupWindow(cup.state, cup.endsAt, now)} · No entry fee` : "Verified play only"}
         </span>
       </div>
       <nav className="tabs" aria-label="Main navigation">

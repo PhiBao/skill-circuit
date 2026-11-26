@@ -150,15 +150,16 @@ button {
 }
 
 .tab-primary {
-  background: var(--timing-white);
-  color: var(--asphalt);
+  background: transparent;
+  box-shadow: inset 0 -3px 0 var(--verified);
+  color: var(--timing-white);
   font-weight: 700;
 }
 
 .tab-primary:hover,
 .tab-primary:focus-visible {
-  background: var(--timing-white);
-  color: var(--asphalt);
+  background: var(--board);
+  color: var(--timing-white);
 }
 
 .page {

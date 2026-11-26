@@ -210,3 +210,29 @@ Deployment: `dpl_G34x1BqvtT2ESpgMmiHgg71rXurh` → https://magicblock-nu.vercel.
 ### Next gap
 
 The hourly product-upgrade loop is complete. Founder-led player/sponsor validation and Gate 3 approval remain the dominant gaps; further feature work without that evidence would be speculative.
+
+## Manual polish — entry navigation
+
+Date: 2026-11-26
+
+Deployment: `dpl_4xQ6FmE7pxfTNtjS5m93RbiyK31k` → https://magicblock-nu.vercel.app
+
+### What changed
+
+- Replaced the full-width white Play tab with a transparent tab and compact verified-green underline.
+- Made the marquee cup-window label state-aware so closed cups read `Cup closed` instead of `Closes CLOSED`.
+- Preserved funded, cancelled, draft, and other non-open Cup states even after their end timestamp.
+
+### Evidence
+
+**Fact:** The change is presentation-only. Gameplay, Cup lifecycle, proof decoding, replay, and settlement are unchanged.
+
+**Fact:** Unit tests cover open, expired-open, closed, funded, expired-funded, and cancelled labels. Lint, typecheck, 54 unit tests, production build, mobile/desktop navigation E2E, proof regression, and independent review pass.
+
+**Fact:** Live smoke confirms the Play tab has a transparent background and verified-green inset underline, while the marquee reads `CUP CLOSED · NO ENTRY FEE` for the closed demo Cup.
+
+### Unverified by a person
+
+**Fact:** No human designer has reviewed the revised navigation treatment.
+
+**Judgement:** The screenshot fix is complete; further visual changes should wait for direct player or founder feedback.

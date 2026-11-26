@@ -16,3 +16,11 @@ export function formatCountdown(seconds: number) {
   const clock = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
   return days > 0 ? `${days}d ${clock}` : clock;
 }
+
+export function formatCupWindow(state: string, endsAt: number, now: number) {
+  if (state === "open") {
+    return endsAt > now ? `Closes ${formatCountdown(endsAt - now)}` : "Cup closed";
+  }
+  if (state === "closed") return "Cup closed";
+  return `Cup ${state}`;
+}
