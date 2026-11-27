@@ -50,6 +50,7 @@ Evidence labels: Fact, Inference, Judgement.
 - **Fact:** The devnet SOL faucet is a demo convenience. Its wallet/IP rate limits are held in process memory and reset across serverless instances; it is not a production anti-abuse system and its dedicated key has no program or payout authority.
 - **Fact:** The optional Devnet Burner stores a disposable keypair in browser local storage. It is labeled as devnet-only; anyone with access to that browser profile can use the key.
 - **Fact:** The program does not attempt Sybil resistance, KYC, or personhood checks. Three attempts per cup are enforced per wallet.
+- **Fact:** The Course seed is public before play and v1 has a fixed 3,100 ceiling. A bot can compute a perfect route and submit batches faster than a human; the program enforces deterministic replay, batch order, and range checks, not wall-clock human pace. Private per-run courses are the roadmap mitigation.
 - **Fact:** The browser trusts configured RPC endpoints for display; proof pages re-read base + ER history rather than localStorage.
 - **Inference:** A wallet extension network mismatch is detectable only when the adapter exposes `getGenesisHash`; the designed wrong-network panel appears when it does.
 - **Judgement:** A session revoked after delegation cannot be swapped for a different session key without a new Run because the Run stores its session token. Validity is checked before every start so a 60-second run should not begin with a near-expired session.

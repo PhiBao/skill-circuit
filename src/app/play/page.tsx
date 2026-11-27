@@ -279,6 +279,9 @@ export default function PlayPage() {
                 First verified run may ask for profile, session, and start approvals.{" "}
                 <Link className="risk-link" href="/fair-play">Fair play &amp; run limits</Link>
               </p>
+              {!wallet.publicKey ? (
+                <p className="overlay-note">No wallet extension? Choose <strong>Devnet Burner</strong> from Select wallet.</p>
+              ) : null}
             </div>
           </section>
         ) : null}

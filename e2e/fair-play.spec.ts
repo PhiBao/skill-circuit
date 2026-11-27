@@ -10,6 +10,8 @@ test("fair-play page states devnet, anti-abuse, and trust limits", async ({ page
   await expect(page.getByRole("heading", { name: "Anti-abuse limits" })).toBeVisible();
   await expect(page.getByText(/There is no Sybil resistance, KYC, or personhood check/)).toBeVisible();
   await expect(page.getByText(/Top 8 leaderboard keeps at most one row per wallet/)).toBeVisible();
+  await expect(page.getByText(/Course seed is public before play/)).toBeVisible();
+  await expect(page.getByText(/Practice shows a next-safe-lane assist/)).toBeVisible();
   await expect(page.getByText(/abandoned Active or Delegated attempt still consumes/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Trust boundaries" })).toBeVisible();
   await expect(page.getByText(/trusts configured public RPC endpoints/)).toBeVisible();

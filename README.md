@@ -114,7 +114,7 @@ This package was designed and implemented with AI assistance from discovery thro
 
 ## Security and limitations
 
-See [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) and the in-app [fair-play & risk page](https://skill-circuit-christmas.vercel.app/fair-play). Residual limits: devnet-only assets, no mainnet deployment, no Sybil resistance, public RPC trust, no session swap after delegation, abandoned attempts consume cup attempts, and readable cup metadata is sponsor-signed Memo data rather than immutable program state.
+See [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) and the in-app [fair-play & risk page](https://skill-circuit-christmas.vercel.app/fair-play). Residual limits: devnet-only assets, no mainnet deployment, no Sybil resistance, public RPC trust, no session swap after delegation, abandoned attempts consume cup attempts, readable cup metadata is sponsor-signed Memo data rather than immutable program state, and the public course seed allows offline perfect-route computation because v1 enforces deterministic replay/order rather than a human pace. Private per-run courses remain the roadmap fix.
 
 ## Roadmap
 

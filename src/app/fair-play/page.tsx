@@ -26,6 +26,7 @@ const SECTIONS = [
       "The Rust program re-simulates every accepted tick and batch.",
       "MagicBlock ER executes batches; commit-and-undelegate returns the Run to Solana base before settlement.",
       "A proof page re-reads base and ER history, then recomputes the score and checkpoint hash.",
+      "Practice shows a next-safe-lane assist; verified play does not. Both use the same deterministic 600-tick rules.",
     ],
   },
   {
@@ -33,6 +34,8 @@ const SECTIONS = [
     items: [
       "Limits are wallet-based. There is no Sybil resistance, KYC, or personhood check.",
       "The Top 8 leaderboard keeps at most one row per wallet, representing that wallet's best verified Run.",
+      "The Course seed is public before play. A motivated bot can compute a perfect route; the program enforces batch order and deterministic replay, not human reaction time or a minimum onchain pace.",
+      "The fixed score ceiling is 3,100. Ties are ordered by score, then earliest finalized slot, then Run address.",
       "An abandoned Active or Delegated attempt still consumes one of the three Cup attempts; there is no release instruction.",
       "A session revoked after delegation cannot be replaced for that Run.",
     ],
