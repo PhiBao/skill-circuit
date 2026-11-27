@@ -2,10 +2,10 @@
 
 ## Web — Vercel production
 
-- Project: `kiters-projects-e9e82f9c/magicblock`
-- Production alias: https://magicblock-nu.vercel.app
-- Deployment URL: https://magicblock-ilr8k1py6-kiters-projects-e9e82f9c.vercel.app
-- Deployment ID: `dpl_6DuNJWZDmPs8sCwLuPksHLdp2SpZ`
+- Project: `kiters-projects-e9e82f9c/skill-circuit-christmas`
+- Production alias: https://skill-circuit-christmas.vercel.app
+- Deployment URL: https://skill-circuit-christmas-eiuvjcw9i-kiters-projects-e9e82f9c.vercel.app
+- Deployment ID: `dpl_DHB4GhfqQmSgiX6w1YspPozetxm6`
 - Framework: Next.js 16 App Router, Node 24, `pnpm build`
 - No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
 - No API routes and no server secrets.
@@ -18,7 +18,7 @@ The public variables in `.env.example` have safe defaults in `src/lib/config.ts`
 
 | Check | Result |
 | --- | --- |
-| Home cup renders, funded state, seeded course, real future countdown | Pass — https://magicblock-nu.vercel.app |
+| Home cup renders, funded state, seeded course, real future countdown | Pass — https://skill-circuit-christmas.vercel.app |
 | Practice starts and runs without a wallet | Pass — `/play` → Practice instead → Start practice → "Run in progress." |
 | Proof page resolves base + ER history and prints `RECOMPUTED SCORE = 2425 · HASH MATCH` | Pass — `/proof/9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX` |
 | Rank verifier resolves funded wallet profile | Pass — `/rank/AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ` (National, 5,525 rating, 2 verified runs) |

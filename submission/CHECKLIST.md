@@ -13,7 +13,7 @@ Status: **Gate 3 ready with founder-owned items remaining**. Nothing has been su
 | Personal fields and country | **NEEDS FOUNDER** | First/last name, email, role(s), X account, team Telegram handles |
 | Idea-stage checkbox | Pass | Leave unchecked — project is built |
 | Description under 5,000 chars and names MagicBlock | Pass | `submission/SUBMISSION.md` |
-| Website URL present and logged-out | Pass | https://magicblock-nu.vercel.app opened home, play, rank, sponsor, proof |
+| Website URL present and logged-out | Pass | https://skill-circuit-christmas.vercel.app opened home, play, rank, sponsor, proof |
 | Pitch & Demo URL present | Pass | Live app URL; no video field exists in V10 form |
 | Explorer integration proof present | Pass | Explorer status 200, title `Transaction | 5spY89bn4Y8LxSZ4… | Solana` with custom devnet RPC |
 | On-chain addresses present | Pass | Program, Config, live Cup, proof Run in submission draft |
@@ -25,7 +25,7 @@ Status: **Gate 3 ready with founder-owned items remaining**. Nothing has been su
 
 | Artifact | Status | Evidence |
 | --- | --- | --- |
-| Live app | Pass | https://magicblock-nu.vercel.app, Vercel alias `magicblock-nu.vercel.app` |
+| Live app | Pass | https://skill-circuit-christmas.vercel.app, Vercel alias `magicblock-nu.vercel.app` |
 | Program deployed on devnet | Pass | `docs/PROOF.md` |
 | Deployed binary matches local build | Pass | `node scripts/record-proof.mjs` PASS |
 | Program binary matches local build | Pass | `node scripts/sync-idl.mjs` |
@@ -48,11 +48,11 @@ Status: **Gate 3 ready with founder-owned items remaining**. Nothing has been su
 
 | Link | Result |
 | --- | --- |
-| https://magicblock-nu.vercel.app | 200, live cup rendered |
-| https://magicblock-nu.vercel.app/play | 200, practice starts |
-| https://magicblock-nu.vercel.app/rank/AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ | 200, profile rendered |
-| https://magicblock-nu.vercel.app/sponsor | 200, live purse rendered |
-| https://magicblock-nu.vercel.app/proof/9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX | 200, HASH MATCH |
+| https://skill-circuit-christmas.vercel.app | 200, live cup rendered |
+| https://skill-circuit-christmas.vercel.app/play | 200, practice starts |
+| https://skill-circuit-christmas.vercel.app/rank/AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ | 200, profile rendered |
+| https://skill-circuit-christmas.vercel.app/sponsor | 200, live purse rendered |
+| https://skill-circuit-christmas.vercel.app/proof/9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX | 200, HASH MATCH |
 | Explorer commitment signature URL | 200, correct transaction title |
 | GitHub repo | **NEEDS FOUNDER** — no remote configured |
 

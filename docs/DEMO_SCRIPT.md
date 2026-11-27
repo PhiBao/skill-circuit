@@ -10,7 +10,7 @@ Show the home marquee immediately: `SKILL CIRCUIT`, live funded cup strip, `CUPS
 
 ## 0:10–0:30 — The live cup
 
-Open https://magicblock-nu.vercel.app.
+Open https://skill-circuit-christmas.vercel.app.
 
 Point to the sponsor purse, funding state, seeded course, real close countdown, and empty timing tower.
 
@@ -36,7 +36,7 @@ Show score, grade, judgement counts, accuracy, checkpoint, and `Practice — not
 
 Open:
 
-`https://magicblock-nu.vercel.app/proof/9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX`
+`https://skill-circuit-christmas.vercel.app/proof/9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX`
 
 Wait for `RECOMPUTED SCORE = 2425 · HASH MATCH`. Show the lifecycle links and the 60 recorded ER batches.
 
@@ -46,7 +46,7 @@ Wait for `RECOMPUTED SCORE = 2425 · HASH MATCH`. Show the lifecycle links and t
 
 Open:
 
-`https://magicblock-nu.vercel.app/rank/AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ`
+`https://skill-circuit-christmas.vercel.app/rank/AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ`
 
 Show National band, 5,525 rating, 2 verified runs, best 3,100, and last cup P1. Then show `/sponsor` briefly.
 
@@ -62,14 +62,14 @@ Use a human narrator and screen recording only; the agent does not generate vide
 
 | Shot | Exact URL / state | Capture |
 | --- | --- | --- |
-| 1 | `https://magicblock-nu.vercel.app` with Cup `fN31RSWMnFFZXghzJp899vNGCbgmsaoWXLbjmo597Fj`, course seeded, vault 5 USDC | Home marquee + purse + tower |
-| 2 | `https://magicblock-nu.vercel.app/play` | Staging, gantry lights, controls reminder |
+| 1 | `https://skill-circuit-christmas.vercel.app` with Cup `fN31RSWMnFFZXghzJp899vNGCbgmsaoWXLbjmo597Fj`, course seeded, vault 5 USDC | Home marquee + purse + tower |
+| 2 | `https://skill-circuit-christmas.vercel.app/play` | Staging, gantry lights, controls reminder |
 | 3 | Same `/play` after Start practice | In-run clock, lanes, DOM controls, judgement words |
 | 4 | Same `/play` after completion | Practice timing slip with grade and checkpoint |
-| 5 | `https://magicblock-nu.vercel.app/proof/9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX` | HASH MATCH + 60 batch samples + lifecycle links |
-| 6 | `https://magicblock-nu.vercel.app/rank/AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ` | Public profile, National band, verified run count |
-| 7 | `https://magicblock-nu.vercel.app/sponsor` | Sponsor timing sheet with live purse and actions |
-| 8 | `https://magicblock-nu.vercel.app/proof/fixture?fixture=mismatch` | Clearly labeled hazard mismatch, only if explaining replay integrity |
+| 5 | `https://skill-circuit-christmas.vercel.app/proof/9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX` | HASH MATCH + 60 batch samples + lifecycle links |
+| 6 | `https://skill-circuit-christmas.vercel.app/rank/AMM372nYWnkZ32qtiVrFfakFX2ZJm6g3EtCUkEGr8sBJ` | Public profile, National band, verified run count |
+| 7 | `https://skill-circuit-christmas.vercel.app/sponsor` | Sponsor timing sheet with live purse and actions |
+| 8 | `https://skill-circuit-christmas.vercel.app/proof/fixture?fixture=mismatch` | Clearly labeled hazard mismatch, only if explaining replay integrity |
 
 ## Rehearsal record — 2026-11-25
 

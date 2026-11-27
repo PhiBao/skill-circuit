@@ -16,9 +16,9 @@ Program selection: **Solana Blitz · V10 · Entertainment Finance**
 | 8 | Project name | Skill Circuit |
 | 9 | Description | See below (under 5,000 characters) |
 | 10 | Categories | Games · Payments · Consumer |
-| 11 | Project website | https://magicblock-nu.vercel.app |
+| 11 | Project website | https://skill-circuit-christmas.vercel.app |
 | 12 | GitHub repo | **NEEDS FOUNDER** — local git history exists but no remote is configured; repo must be accessible before submission |
-| 13 | Pitch & Demo | https://magicblock-nu.vercel.app — no video field exists; human demo script is in `docs/DEMO_SCRIPT.md` |
+| 13 | Pitch & Demo | https://skill-circuit-christmas.vercel.app — no video field exists; human demo script is in `docs/DEMO_SCRIPT.md` |
 | 14 | Explorer proof | https://explorer.solana.com/tx/5spY89bn4Y8LxSZ4TKnAh6UnTnezVM4N3TAu3PJLDMUKUhvjp9JL3bDbezf7W8EVteaMpWUbDQ5MVMMMV13ZbwgD?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet |
 | 15 | On-chain addresses | Program `5oncRto5NmbaBswisNyFJhjjUjVCXtbB3nNzAtkBdtnA`; Config `3LSg1cdjiWj8Uck1RB4snEYt8y3ZSwQeSuRocNxvoC7H`; live Cup `fN31RSWMnFFZXghzJp899vNGCbgmsaoWXLbjmo597Fj`; proof Run `9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX` |
 | 16 | Additional information | See below |
@@ -34,7 +34,7 @@ Players choose a free practice run in Signal Run, a deterministic 60-second, thr
 
 MagicBlock is the fairness engine, not decoration: VRF request and authenticated callback create the course; ER hosts delegated execution and the batch history; the devnet-as validator is pinned in Config; and the proof page reads base plus ER transaction history, decodes all recorded `SubmitBatch` instructions, replays them with the TypeScript mirror of the Rust rules, and prints score and checkpoint MATCH or a hazard mismatch. See `docs/ARCHITECTURE_DIAGRAM.svg` and the file links in the README.
 
-The product has no custom backend, no API routes, no server signer, and no player deposit. Prize amount, funder, and funding state appear together; countdowns come from real Cup accounts; practice is always labeled not verified. The live app is at https://magicblock-nu.vercel.app. Proofs: `docs/PROOF.md` (hosted devnet deployment, VRF, escrow, 60-batch run, commit, settlement), `docs/CLIENT_PROOF.md` (browser orchestration), `docs/SPONSOR_PROOF.md` (sponsor lifecycle). Security review: `docs/SECURITY_REVIEW.md`. Validation is honestly blocked on founder-led community recruitment; see `docs/VALIDATION.md`.
+The product has no custom backend, no API routes, no server signer, and no player deposit. Prize amount, funder, and funding state appear together; countdowns come from real Cup accounts; practice is always labeled not verified. The live app is at https://skill-circuit-christmas.vercel.app. Proofs: `docs/PROOF.md` (hosted devnet deployment, VRF, escrow, 60-batch run, commit, settlement), `docs/CLIENT_PROOF.md` (browser orchestration), `docs/SPONSOR_PROOF.md` (sponsor lifecycle). Security review: `docs/SECURITY_REVIEW.md`. Validation is honestly blocked on founder-led community recruitment; see `docs/VALIDATION.md`.
 
 ## Additional information draft
 

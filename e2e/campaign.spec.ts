@@ -9,6 +9,6 @@ test("live campaign identity resolves from the sponsor-signed memo", async ({ pa
   await expect(page.getByText("One course. Verified skill.").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Sponsor campaign" })).toHaveAttribute(
     "href",
-    "https://magicblock-nu.vercel.app",
+    "https://skill-circuit-christmas.vercel.app",
   );
 });

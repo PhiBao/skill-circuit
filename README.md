@@ -8,7 +8,7 @@ Submission deadline: **November 27, 2026 at 14:00 UTC**.
 
 ## Try it in 60 seconds
 
-1. Open the live app: https://magicblock-nu.vercel.app (production alias).
+1. Open the live app: https://skill-circuit-christmas.vercel.app (production alias).
 2. Choose **Practice instead** to play Signal Run without a wallet.
 3. Tap left/right, swipe, or use ← / →. Survive 60 seconds.
 4. Open **Rank** and paste a wallet to read its portable verified profile.
@@ -105,7 +105,7 @@ This package was designed and implemented with AI assistance from discovery thro
 
 ## Security and limitations
 
-See [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) and the in-app [fair-play & risk page](https://magicblock-nu.vercel.app/fair-play). Residual limits: devnet-only assets, no mainnet deployment, no Sybil resistance, public RPC trust, no session swap after delegation, abandoned attempts consume cup attempts, and readable cup metadata is sponsor-signed Memo data rather than immutable program state.
+See [`docs/SECURITY_REVIEW.md`](docs/SECURITY_REVIEW.md) and the in-app [fair-play & risk page](https://skill-circuit-christmas.vercel.app/fair-play). Residual limits: devnet-only assets, no mainnet deployment, no Sybil resistance, public RPC trust, no session swap after delegation, abandoned attempts consume cup attempts, and readable cup metadata is sponsor-signed Memo data rather than immutable program state.
 
 ## Roadmap
 
