@@ -8,7 +8,7 @@
 - Deployment ID: `dpl_6odt5rZWHePnVpiCAZuH5ZfUpDDu`
 - Framework: Next.js 16 App Router, Node 24, `pnpm build`
 - No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
-- No API routes and no server secrets.
+- One server route: `/api/faucet` sends a small, rate-limited devnet SOL top-up. Its dedicated faucet key is a Vercel secret and has no program, escrow, rank, or payout authority.
 
 The public variables in `.env.example` have safe defaults in `src/lib/config.ts`, so a fresh Vercel project builds and points at Solana devnet + hosted devnet ER without copying local `.env`. For explicit configuration, set every variable in `.env.example` as a Vercel environment variable.
 

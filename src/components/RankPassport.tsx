@@ -86,7 +86,7 @@ export function RankPassport({ view }: { view: RankView }) {
           ))}
         </div>
 
-        <h3 className="passport-subhead">Season lamps</h3>
+        <h3 className="passport-subhead">Career milestones</h3>
         <div className="season-lamps">
           <SeasonLamp label="No run" on={view.verifiedRuns === 0} />
           <SeasonLamp label="Posted" on={view.verifiedRuns > 0} />

@@ -169,10 +169,10 @@ export function SignalRunCanvas({
   }, []);
 
   const pauseRun = useCallback(() => {
-    if (phaseRef.current !== "running") return;
+    if (mode === "verified" || phaseRef.current !== "running") return;
     updatePhase("paused");
     playCue("pause");
-  }, [playCue, updatePhase]);
+  }, [mode, playCue, updatePhase]);
 
   const resetClock = useCallback(() => {
     accumulatorRef.current = 0;
@@ -206,12 +206,15 @@ export function SignalRunCanvas({
 
   useEffect(() => {
     const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") beginResume();
-      else void audioRef.current?.unlock();
+      if (document.visibilityState === "hidden") {
+        if (mode === "practice") beginResume();
+      } else {
+        void audioRef.current?.unlock();
+      }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
-  }, [beginResume]);
+  }, [beginResume, mode]);
 
   useEffect(() => {
     if (phase !== "countdown") return;
@@ -264,7 +267,7 @@ export function SignalRunCanvas({
       } else if ((key === "arrowright" || key === "d") && phaseRef.current === "running") {
         event.preventDefault();
         dispatchAction(2);
-      } else if (!event.repeat && (key === "p" || key === "escape")) {
+      } else if (mode === "practice" && !event.repeat && (key === "p" || key === "escape")) {
         if (phaseRef.current === "running") {
           event.preventDefault();
           pauseRun();
@@ -276,7 +279,7 @@ export function SignalRunCanvas({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [dispatchAction, pauseRun, startResumeCountdown]);
+  }, [dispatchAction, mode, pauseRun, startResumeCountdown]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -426,7 +429,8 @@ export function SignalRunCanvas({
     const loop = (now: number) => {
       if (phaseRef.current === "running" && !finishedRef.current) {
         if (lastFrameRef.current === 0) lastFrameRef.current = now;
-        accumulatorRef.current += Math.min(now - lastFrameRef.current, 250);
+        const maxCatchUp = mode === "verified" ? MAX_TICKS * TICK_MS : 250;
+        accumulatorRef.current += Math.min(now - lastFrameRef.current, maxCatchUp);
         lastFrameRef.current = now;
         while (accumulatorRef.current >= TICK_MS && !finishedRef.current) {
           accumulatorRef.current -= TICK_MS;
@@ -570,7 +574,7 @@ export function SignalRunCanvas({
         >
           Haptics {!hapticsAvailable ? "unavailable" : feedback.haptics ? "on" : "off"}
         </button>
-        <span className="feedback-hint">P / Esc pauses</span>
+        <span className="feedback-hint">{mode === "practice" ? "P / Esc pauses" : "No pause · keep tab visible"}</span>
       </div>
       <div className="canvas-wrap">
         <canvas
@@ -636,6 +640,7 @@ export function SignalRunCanvas({
         onRight={() => dispatchAction(2)}
         onPause={pauseRun}
         onResume={startResumeCountdown}
+        allowPause={mode === "practice"}
       />
       <p className="sr-only" aria-live="polite">
         {phase === "running"

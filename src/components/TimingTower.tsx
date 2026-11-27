@@ -37,7 +37,7 @@ export function TimingTower({
   return (
     <section className="panel" aria-labelledby="tower-title">
       <div className="panel-head">
-        <h2 className="panel-title" id="tower-title">Cup tower</h2>
+        <h2 className="panel-title" id="tower-title">Leaderboard</h2>
         <span className="network-tag">Live standings</span>
       </div>
       <div className="panel-body">

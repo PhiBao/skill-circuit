@@ -109,7 +109,7 @@ This package was designed and implemented with AI assistance from discovery thro
 - Copy `.env.example` to `.env` and fill public values. Never commit `.env`.
 - `docs/LOCAL_ER.md` reproduces the local Surfpool + ER + VRF stack.
 - `scripts/sync-idl.mjs` validates and copies the deployed IDL.
-- The app has no backend or API routes.
+- The app has one server route: a rate-limited `/api/faucet` for free devnet SOL. Its dedicated key has no authority over gameplay, rank, escrow, or payout.
 
 ## Security and limitations
 

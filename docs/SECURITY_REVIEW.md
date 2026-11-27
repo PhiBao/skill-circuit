@@ -26,6 +26,7 @@ Evidence labels: Fact, Inference, Judgement.
 | Claim idempotency and destination | Winner-only, Closed cup, canonical USDC ATA, stored split, one-time placement bonus, double claim rejects | `tests/claims.ts`, `tests/security-negative.ts` | Pass |
 | Leaderboard insertion | One row per wallet, only best rank survives, score/slot/run tie-break, bounded top eight | `tests/settle-rank.ts` | Pass |
 | Account sizes | All persisted accounts assert below the 10,240-byte delegation limit | `programs/skill-circuit/src/state.rs`, `tests/security-negative.ts` | Pass |
+| Devnet SOL top-up | `/api/faucet` validates the wallet, only sends below 0.02 SOL, caps at 0.05 SOL, checks faucet balance, and rate-limits wallet/IP for 24 hours | Local route smoke sent exactly 0.05 SOL; second request returned 429 | Pass for devnet demo |
 
 ## Issues found and fixed
 
@@ -46,6 +47,7 @@ Evidence labels: Fact, Inference, Judgement.
 ## Residual risks
 
 - **Fact:** Devnet USDC has no monetary value and a funded devnet wallet is used for the demo. No mainnet deployment or real-money payout is present; a mainnet launch would require separate security, legal, and payout review.
+- **Fact:** The devnet SOL faucet is a demo convenience. Its wallet/IP rate limits are held in process memory and reset across serverless instances; it is not a production anti-abuse system and its dedicated key has no program or payout authority.
 - **Fact:** The program does not attempt Sybil resistance, KYC, or personhood checks. Three attempts per cup are enforced per wallet.
 - **Fact:** The browser trusts configured RPC endpoints for display; proof pages re-read base + ER history rather than localStorage.
 - **Inference:** A wallet extension network mismatch is detectable only when the adapter exposes `getGenesisHash`; the designed wrong-network panel appears when it does.

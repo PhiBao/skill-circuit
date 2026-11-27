@@ -18,7 +18,7 @@ test("fair-play page states devnet, anti-abuse, and trust limits", async ({ page
 
 test("fair-play limits are linked at player and sponsor decision points", async ({ page }) => {
   await page.goto("/play", { waitUntil: "networkidle" });
-  await expect(page.getByRole("link", { name: "Read fair-play limits" })).toHaveAttribute("href", "/fair-play");
+  await expect(page.getByRole("link", { name: "Fair play & run limits" })).toHaveAttribute("href", "/fair-play");
 
   await page.goto("/sponsor", { waitUntil: "networkidle" });
   await expect(page.getByRole("link", { name: "Read sponsor and fair-play limits" })).toHaveAttribute("href", "/fair-play");

@@ -328,3 +328,28 @@ Deployment: `dpl_6odt5rZWHePnVpiCAZuH5ZfUpDDu` → https://skill-circuit-christm
 **Fact:** No external sponsor or player has joined North Pole Circuit yet.
 
 **Judgement:** The Christmas cup is live engineering evidence, not customer validation; founder-led recruitment is still required.
+
+## Final-day Tier A — judge onboarding and skill integrity
+
+Date: 2026-11-27
+
+### What changed
+
+- Added a one-tap devnet SOL top-up in verified staging. `/api/faucet` sends 0.05 SOL only when the wallet is below 0.02 SOL, with wallet/IP 24-hour limits and a dedicated non-authority key.
+- Added an onboarding strip for Profile → Session → Start.
+- Removed pause from verified runs and kept practice pause unchanged. Hidden verified tabs catch up the run clock instead of freezing it.
+- Moved the long devnet/anti-abuse warning below the CTA and replaced it with one Fair play link.
+- Renamed player-facing `Cup tower` to `Leaderboard`, `Season lamps` to `Career milestones`, and removed batch jargon from the play footer.
+- Added `DEVNET_FAUCET_SECRET` as a Vercel production secret.
+
+### Evidence
+
+**Fact:** The local route smoke sent exactly 50,000,000 lamports to a fresh wallet and returned HTTP 429 on the second request. The faucet key has no program, escrow, rank, or payout authority.
+
+**Fact:** The Rust program, v1 rules, action bytes, checkpoints, proof Run, settlement, and rank logic were not changed.
+
+### Unverified by a person
+
+**Fact:** A fresh judge browser with no wallet extension still cannot complete a verified run without installing a supported wallet; the optional burner-wallet fallback was not built.
+
+**Judgement:** The top-up removes the devnet-SOL dead end for wallet users, but wallet installation and device approval remain the main onboarding risk.

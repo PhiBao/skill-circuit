@@ -6,6 +6,7 @@ import { useWallet, type AnchorWallet } from "@solana/wallet-adapter-react";
 import { Marquee } from "@/components/Marquee";
 import { RunStatus } from "@/components/RunStatus";
 import { StatePanels, type StateKind } from "@/components/StatePanels";
+import { DevnetTopUp } from "@/components/DevnetTopUp";
 import { TimingSlip } from "@/components/TimingSlip";
 import {
   SignalRunCanvas,
@@ -13,6 +14,7 @@ import {
 } from "@/components/SignalRunCanvas";
 import { fetchCupView, type CupView } from "@/lib/chain/cup-client";
 import { baseConnection } from "@/lib/chain/connections";
+import { profilePda } from "@/lib/chain/program";
 import {
   fetchUnsettledAttempts,
   prepareVerifiedRun,
@@ -57,6 +59,7 @@ export default function PlayPage() {
   const [busy, setBusy] = useState(false);
   const [runNumber, setRunNumber] = useState(1);
   const [cup, setCup] = useState<CupView | null>(null);
+  const [profileReady, setProfileReady] = useState(false);
   const [now, setNow] = useState(() => Math.floor(Date.now() / 1_000));
   const [rankDelta, setRankDelta] = useState<number | null>(null);
   const [towerPosition, setTowerPosition] = useState<number | null>(null);
@@ -65,14 +68,21 @@ export default function PlayPage() {
   useEffect(() => {
     let active = true;
     const load = async () => {
+      if (!wallet.publicKey) {
+        setProfileReady(false);
+        setAbandonedWallet(null);
+        setAbandonedAttempts([]);
+      }
       try {
         const view = await fetchCupView(publicConfig.demoCupAddress, wallet.publicKey?.toBase58());
         if (active) setCup(view);
         if (active && wallet.publicKey) {
           const attempts = await fetchUnsettledAttempts(publicConfig.demoCupAddress, wallet.publicKey);
+          const profile = await baseConnection.getAccountInfo(profilePda(wallet.publicKey), "confirmed");
           if (active) {
             setAbandonedAttempts(attempts);
             setAbandonedWallet(wallet.publicKey.toBase58());
+            setProfileReady(Boolean(profile));
           }
         }
       } catch {
@@ -226,6 +236,18 @@ export default function PlayPage() {
               ) : (
                 <p className="tower-empty">Reading the live cup…</p>
               )}
+              <ol className="onboarding-strip" aria-label="Verified run steps">
+                <li className={profileReady ? "step-done" : ""}>
+                  1 Profile<span className="sr-only"> {profileReady ? "complete" : "not complete"}</span>
+                </li>
+                <li className={session.sessionToken ? "step-done" : ""}>
+                  2 Session<span className="sr-only"> {session.sessionToken ? "complete" : "not complete"}</span>
+                </li>
+                <li className="step-current">
+                  3 Start<span className="sr-only"> current step</span>
+                </li>
+              </ol>
+              <DevnetTopUp />
               {error ? <p className="status-error" role="alert">{error}</p> : null}
               {failureKind ? (
                 <StatePanels
@@ -240,10 +262,6 @@ export default function PlayPage() {
                 <StatePanels kind="abandoned-run" actionLabel="Practice instead" onAction={startPractice} />
               ) : null}
               {busy ? <RunStatus status={status} /> : null}
-              <p className="overlay-note">
-                Devnet test USDC has no monetary value. Three attempts per wallet; abandoned attempts stay used. No Sybil resistance.
-              </p>
-              <Link className="risk-link" href="/fair-play">Read fair-play limits</Link>
               <div className="actions result-actions">
                 <button
                   className="button button-primary"
@@ -258,7 +276,8 @@ export default function PlayPage() {
                 </button>
               </div>
               <p className="overlay-note">
-                Verified play may ask for profile, session, and Start Run approvals before the clock starts.
+                First verified run may ask for profile, session, and start approvals.{" "}
+                <Link className="risk-link" href="/fair-play">Fair play &amp; run limits</Link>
               </p>
             </div>
           </section>
@@ -309,7 +328,7 @@ export default function PlayPage() {
 
         <p className="footer-rule">
           {mode === "verified"
-            ? "Verified flow · one batch per second · settlement on Solana base"
+            ? "Verified run · results settle on Solana base"
             : "Practice does not post rank · Verified cups require a devnet wallet and session"}
         </p>
       </main>

@@ -14,6 +14,7 @@ interface GameControlsProps {
   onRight: () => void;
   onPause: () => void;
   onResume: () => void;
+  allowPause?: boolean;
 }
 
 export function GameControls({
@@ -22,6 +23,7 @@ export function GameControls({
   onRight,
   onPause,
   onResume,
+  allowPause = true,
 }: GameControlsProps) {
   const running = phase === "running";
 
@@ -49,10 +51,10 @@ export function GameControls({
       <button
         className="control-button control-button-pause"
         type="button"
-        disabled={phase !== "running" && phase !== "paused"}
+        disabled={!allowPause || (phase !== "running" && phase !== "paused")}
         onClick={phase === "paused" ? onResume : onPause}
       >
-        {phase === "paused" ? "Resume run" : phase === "resume" ? "Resuming…" : "Pause run"}
+        {!allowPause ? "No pause · verified" : phase === "paused" ? "Resume run" : phase === "resume" ? "Resuming…" : "Pause run"}
       </button>
       <button
         className="control-button"

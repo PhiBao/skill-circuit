@@ -802,6 +802,68 @@ canvas:focus-visible {
   color: var(--verified);
 }
 
+.onboarding-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.onboarding-strip li {
+  border: 1px solid var(--rule);
+  padding: 8px 10px;
+  color: var(--ink-dim);
+  text-align: center;
+}
+
+.onboarding-strip .step-done {
+  border-color: var(--verified);
+  color: var(--verified);
+}
+
+.onboarding-strip .step-current {
+  border-color: var(--timing-white);
+  color: var(--timing-white);
+}
+
+.devnet-topup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  border: 1px solid var(--caution);
+  padding: 12px;
+  background: rgba(255, 176, 0, 0.06);
+}
+
+.devnet-topup strong {
+  color: var(--timing-white);
+}
+
+.devnet-topup p {
+  margin: 4px 0 0;
+  color: var(--ink-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.devnet-topup .status-error {
+  flex-basis: 100%;
+}
+
+@media (max-width: 520px) {
+  .devnet-topup {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 .feedback-strip {
   display: flex;
   flex-wrap: wrap;

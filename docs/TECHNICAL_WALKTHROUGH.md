@@ -13,7 +13,7 @@ Show `docs/ARCHITECTURE_DIAGRAM.svg`.
 - `Config` pins the USDC mint, VRF queue, and ER validator.
 - `Cup` + `Course` + `CupVault` are created together. Vault is an SPL token PDA and is never delegated.
 - `PlayerProfile`, `PlayerCupEntry`, `Run`, and `CupLeaderboard` are base PDAs.
-- No backend, no API route, no server signer, no private key in the web app.
+- No game backend or player deposit. One rate-limited `/api/faucet` route sends devnet SOL from a dedicated non-authority key; it cannot sign gameplay, rank, escrow, or payout actions.
 
 ## 3. VRF and course (1:30–2:00)
 
