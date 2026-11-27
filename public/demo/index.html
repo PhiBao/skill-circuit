@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skill Circuit — Product Demo</title>
+  <meta name="description" content="An 87-second walkthrough of Skill Circuit: a free 60-second skill run, settled on Solana with MagicBlock ER and a public proof page.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070a10;
+      --panel: #0d121b;
+      --line: #263040;
+      --ink: #eef2f7;
+      --muted: #9aa7b8;
+      --faint: #6b7690;
+      --teal: #00c2a8;
+      --cyan: #67e8f9;
+      --red: #ff6a3d;
+      --mono: "DejaVu Sans Mono", "SFMono-Regular", Consolas, monospace;
+      --sans: "DejaVu Sans", "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1000px 500px at 80% -10%, rgba(0, 194, 168, .12), transparent 60%),
+        var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 22px 0; border-bottom: 1px solid var(--line);
+      font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .wordmark { color: var(--ink); font-weight: 800; font-size: 18px; letter-spacing: .04em; }
+    .wordmark b { color: var(--teal); }
+    header span { color: var(--faint); }
+    .hero { padding: 54px 0 26px; max-width: 900px; }
+    .eyebrow { margin: 0 0 10px; color: var(--teal); font-family: var(--mono); font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+    h1 {
+      margin: 0; font-size: clamp(38px, 6vw, 74px); line-height: .98;
+      letter-spacing: -.035em; text-transform: uppercase;
+    }
+    .hero p.lede { margin: 18px 0 0; max-width: 720px; color: var(--muted); font-size: 18px; }
+    .video-frame {
+      margin: 24px 0 0; border: 1px solid var(--line); background: #000;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+    }
+    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
+    .meta-row {
+      display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 18px 0 0;
+      padding-top: 16px; border-top: 1px solid var(--line);
+      font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--faint);
+    }
+    .meta-row strong { color: var(--ink); font-weight: 600; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
+    .button {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+      border: 1px solid var(--line); color: var(--ink);
+      font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .button.primary { border-color: var(--teal); background: var(--teal); color: #04110e; font-weight: 700; }
+    .button:hover { text-decoration: none; border-color: var(--teal); }
+    .button.primary:hover { background: #19d9bd; }
+    details { margin: 34px 0 0; border: 1px solid var(--line); background: var(--panel); }
+    summary { cursor: pointer; padding: 16px 18px; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .transcript { padding: 0 18px 18px; color: var(--muted); font-size: 14px; }
+    .transcript p { margin: 0 0 10px; }
+    footer { margin: 40px 0 50px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--faint); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 24px, 1120px); }
+      .hero { padding-top: 34px; }
+      .hero p.lede { font-size: 16px; }
+      header { font-size: 10px; }
+      .wordmark { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <a class="wordmark" href="/">SKILL <b>▪</b> CIRCUIT</a>
+      <span>Public demo · Solana devnet</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Product demo · 87 seconds</p>
+        <h1>Play free.<br>Prove the run.<br>Win the sponsor purse.</h1>
+        <p class="lede">A 60-second skill game with sponsor-funded prize cups. Every input is re-simulated before rank settles, and the proof page lets anyone replay the run.</p>
+      </section>
+
+      <div class="video-frame">
+        <video controls playsinline preload="metadata" poster="/demo/poster.jpg">
+          <source src="/demo/skill-circuit-demo.mp4" type="video/mp4">
+          <track kind="captions" src="/demo/skill-circuit-demo.srt" srclang="en" label="English">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
+      <div class="meta-row">
+        <span><strong>Run</strong> EMEU…SUn7</span>
+        <span><strong>Score</strong> 597</span>
+        <span><strong>Batches</strong> 15</span>
+        <span><strong>Proof</strong> HASH MATCH</span>
+      </div>
+
+      <div class="links">
+        <a class="button primary" href="/play">Play the cup</a>
+        <a class="button" href="/proof/EMEUMp5sfJ8D9LckYncxVvBUA8AbfkLtuzzJxxqZSUn7">Open the proof</a>
+        <a class="button" href="https://github.com/PhiBao/skill-circuit">Source</a>
+        <a class="button" href="/fair-play">Fair play &amp; risk</a>
+      </div>
+
+      <details>
+        <summary>Read the transcript</summary>
+        <div class="transcript">
+          <p>A skill game usually asks you to trust its scoreboard. Skill Circuit publishes the run, the inputs, and the settlement, so you can check it yourself.</p>
+          <p>The North Pole Circuit is open. Five devnet USDC sit in a program vault, and entry is free. The board already shows a settled run.</p>
+          <p>Connect a wallet, or use the built-in devnet burner. A profile and a session key take an approval each. Once the run starts, the next sixty seconds need no wallet popups.</p>
+          <p>The game is one thumb and three lanes. Practice is free and uses the same rules. A verified run commits the inputs in batches to MagicBlock's ephemeral rollup while the clock runs.</p>
+          <p>Fifteen batches went to the rollup. The finalized run returned to Solana base, and the page recomputed 597 with a matching hash.</p>
+          <p>The replay reads the same inputs and runs the same rules in the browser. It prints the score and the checkpoint again, without trusting local storage.</p>
+          <p>Every lifecycle step has a signature, from the VRF callback to settlement. The batch list expands to all fifteen transactions.</p>
+          <p>Skill Circuit is devnet only. Play free, prove the run, and let the chain keep the score. The app and the source are public.</p>
+        </div>
+      </details>
+    </main>
+
+    <footer>
+      Devnet only. Test USDC has no monetary value. MagicBlock Ephemeral Rollup + VRF. Nothing here is investment advice.
+    </footer>
+  </div>
+</body>
+</html>

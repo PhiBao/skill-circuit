@@ -1,0 +1,85 @@
+1
+00:00:00,100 --> 00:00:03,980
+A skill game usually asks you to trust its scoreboard.
+
+2
+00:00:03,930 --> 00:00:09,909
+Skill Circuit publishes the run, the inputs, and the settlement, so
+you can check it yourself.
+
+3
+00:00:10,509 --> 00:00:13,204
+The North Pole Circuit is open.
+
+4
+00:00:13,153 --> 00:00:17,832
+Five devnet USDC sit in a program vault, and entry is free.
+
+5
+00:00:17,832 --> 00:00:20,925
+The board already shows a settled run.
+
+6
+00:00:21,539 --> 00:00:25,354
+Connect a wallet, or use the built-in devnet burner.
+
+7
+00:00:25,304 --> 00:00:29,029
+A profile and a session key take an approval each.
+
+8
+00:00:29,029 --> 00:00:33,861
+Once the run starts, the next sixty seconds need no wallet popups.
+
+9
+00:00:34,469 --> 00:00:37,408
+The game is one thumb and three lanes.
+
+10
+00:00:37,358 --> 00:00:40,670
+Practice is free and uses the same rules.
+
+11
+00:00:40,670 --> 00:00:46,740
+A verified run commits the inputs in batches to MagicBlock's ephemeral
+rollup while the clock runs.
+
+12
+00:00:47,350 --> 00:00:50,159
+Fifteen batches went to the rollup.
+
+13
+00:00:50,109 --> 00:00:57,158
+The finalized run returned to Solana base, and the page recomputed 597
+with a matching hash.
+
+14
+00:00:57,759 --> 00:01:02,309
+The replay reads the same inputs and runs the same rules in the
+browser.
+
+15
+00:01:02,259 --> 00:01:07,117
+It prints the score and the checkpoint again, without trusting local
+storage.
+
+16
+00:01:07,739 --> 00:01:12,947
+Every lifecycle step has a signature, from the VRF callback to
+settlement.
+
+17
+00:01:12,897 --> 00:01:16,802
+The batch list expands to all fifteen transactions.
+
+18
+00:01:17,449 --> 00:01:20,298
+Skill Circuit is devnet only.
+
+19
+00:01:20,248 --> 00:01:24,281
+Play free, prove the run, and let the chain keep the score.
+
+20
+00:01:24,281 --> 00:01:26,923
+The app and the source are public.
