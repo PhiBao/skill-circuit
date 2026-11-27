@@ -44,7 +44,7 @@ Evidence labels: Fact, Inference, Judgement.
 
 **Fact — cup player read fallback.** A failed `PlayerCupEntry` or `PlayerProfile` read was treated like an absent entry, inventing zero attempts and a playable next-run state. Fix: check the entry account first; only a genuinely absent entry becomes zero state, while RPC, owner, decode, and profile failures propagate to the read-only return card, which degrades to `Cup offline`. Regression: unit tests cover absent entry, RPC failure, decode failure, settled-run mapping, and passport survival when the current cup is unreadable.
 
-**Fact — verified start signature order.** Gum's session signer replaced the wallet signature on `start_run`, which could fail signature verification for any wallet. Fix: sign with the session first, then the wallet, preserving both signatures. Regression: a burner adapter unit test proves an existing session signature survives wallet signing, and a hidden devnet smoke Cup completed burner wallet → session → start/delegate → 60 batches → commit/undelegate → settlement with score 2,550 and a proof Run.
+**Fact — verified start signature order.** Gum's session signer replaced the wallet signature on `start_run`, which could fail signature verification for any wallet. Fix: sign with the session first, then the wallet, preserving both signatures. Regression: a burner adapter unit test proves an existing session signature survives wallet signing, and a hidden devnet smoke Cup completed burner wallet → session → start/delegate → 60 batches → commit/undelegate → settlement with score 2,550 and a proof Run. A production-mode (`next build`/`next start`) rerun settled at 2,550 and its proof page recomputed `HASH MATCH`.
 
 ## Residual risks
 

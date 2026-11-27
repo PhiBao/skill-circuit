@@ -25,7 +25,7 @@ The public variables in `.env.example` have safe defaults in `src/lib/config.ts`
 | Sponsor sheet loads live purse and actions | Pass — `/sponsor` |
 | Full practice completion and accessibility gates | Pass locally on the same build via `pnpm test:e2e` (8 passed, 2 skipped) |
 
-### Product upgrade smoke — 2026-11-26
+### Product and Tier A smoke — 2026-11-26/27
 
 | Check | Result |
 | --- | --- |
@@ -46,6 +46,18 @@ The public variables in `.env.example` have safe defaults in `src/lib/config.ts`
 | Practice audio unlock and cue dispatch | Pass — live `data-audio-state=running`, cues advance after Start |
 | Feedback controls | Pass — Sound/Haptics toggles and `P / Esc pauses` render on live build |
 | Share cards | Pass — live rank and proof cards download as 1200×630 PNGs with the production URL |
+
+### Final freeze smoke — 2026-11-27
+
+| Check | Result |
+| --- | --- |
+| Production alias | Pass — `dpl_9sQgmBzedq2x12SRBh993nJUcvmj` serves https://skill-circuit-christmas.vercel.app without SSO |
+| Home proof spotlight | Pass — live home renders "Don't trust the scoreboard" and links to the 60-batch proof Run |
+| One-click judge path | Pass — fresh browser with no extension connects **Try Devnet Burner**, shows the devnet top-up panel, and reports no page errors |
+| Fair-play disclosure | Pass — live `/fair-play` states the public seed, fixed 3,100 ceiling, tie ordering, practice-only assist, and burner key-storage limit |
+| Proof regression | Pass — live proof still recomputes `2425 · HASH MATCH` |
+| Leaderboard integrity | Pass — North Pole Circuit remains `open` with 0 settled entries and 0 leaderboard rows; no internal smoke run was posted to it |
+| Production-mode burner run | Pass — a local `next build`/`next start` rerun on the hidden smoke Cup settled at 2,550 (P2) with proof Run `5eYbtY46mfQ8sP3775rhMXYMSXYEk5DB7s84Y1DvgnpY`; its proof page recomputed `2550 · HASH MATCH` |
 
 Nothing was submitted, registered, or uploaded to the hackathon platform.
 

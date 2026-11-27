@@ -354,7 +354,9 @@ Deployment: `dpl_9sQgmBzedq2x12SRBh993nJUcvmj` → https://skill-circuit-christm
 
 **Fact:** A pre-funded injectable Devnet Burner connected with no browser wallet and created a real Gum session (`SESSION POSTED · NO POPUPS`). The app faucet and burner were also exercised separately. No internal burner run was settled into the live Christmas leaderboard, avoiding a fake-player signal.
 
-**Fact:** A hidden internal smoke Cup `5w1CLmuWR6jQBVXGN8Vmif4b5ExgBgSye2eYhojWkznH` completed the full burner path: wallet, session, start/delegate, 60 batches, commit/undelegate, base settlement, score 2,550, P1, and proof Run `D1UTg1baPH1pdgPzWGhk4uSvs3xPWf4C2GxHXXsqv8z6`. This validated the wallet/session signature order fix without posting an internal entry to North Pole Circuit.
+**Fact:** A hidden internal smoke Cup `5w1CLmuWR6jQBVXGN8Vmif4b5ExgBgSye2eYhojWkznH` completed the full burner path twice: once under `next dev` (score 2,550, P1, proof Run `D1UTg1baPH1pdgPzWGhk4uSvs3xPWf4C2GxHXXsqv8z6`) and once under a production `next build`/`next start` (score 2,550, P2, proof Run `5eYbtY46mfQ8sP3775rhMXYMSXYEk5DB7s84Y1DvgnpY`). The production-mode proof page recomputed `RECOMPUTED SCORE = 2550 · HASH MATCH`. Neither run touched North Pole Circuit.
+
+**Fact:** After all smokes, North Pole Circuit still reports 0 settled entries and 0 leaderboard rows.
 
 **Fact:** Lint, typecheck, 56 unit tests, production build, and the full 32-test Playwright suite pass with 2 intentional skips (30 passed).
 
@@ -362,6 +364,6 @@ Deployment: `dpl_9sQgmBzedq2x12SRBh993nJUcvmj` → https://skill-circuit-christm
 
 ### Unverified by a person
 
-**Fact:** No fresh human judge has completed the burner-wallet path on a physical device. Automated coverage verifies wallet creation/connection and faucet UI; real session approvals and a settled burner run still need a person.
+**Fact:** No fresh human judge has completed the burner-wallet path on a physical device. Automated coverage now proves wallet creation, session creation, start/delegation, 60 batches, settlement, and a proof link on a hidden smoke Cup. A person still needs to verify device-level wallet approvals and physical touch play.
 
 **Judgement:** The top-up removes the devnet-SOL dead end for wallet users, but wallet installation and device approval remain the main onboarding risk.
