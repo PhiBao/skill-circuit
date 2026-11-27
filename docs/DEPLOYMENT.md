@@ -4,8 +4,8 @@
 
 - Project: `kiters-projects-e9e82f9c/skill-circuit-christmas`
 - Production alias: https://skill-circuit-christmas.vercel.app
-- Deployment URL: https://skill-circuit-christmas-3rdcmuomo-kiters-projects-e9e82f9c.vercel.app
-- Deployment ID: `dpl_9sQgmBzedq2x12SRBh993nJUcvmj`
+- Deployment URL: https://skill-circuit-christmas-3pbt6hgv7-kiters-projects-e9e82f9c.vercel.app
+- Deployment ID: `dpl_5e3J3SSYLzLpdLDPn6dNhxaAisWj`
 - Framework: Next.js 16 App Router, Node 24, `pnpm build`
 - No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
 - One server route: `/api/faucet` sends a small, rate-limited devnet SOL top-up. Its dedicated faucet key is a Vercel secret and has no program, escrow, rank, or payout authority.
@@ -51,7 +51,8 @@ The public variables in `.env.example` have safe defaults in `src/lib/config.ts`
 
 | Check | Result |
 | --- | --- |
-| Production alias | Pass — `dpl_9sQgmBzedq2x12SRBh993nJUcvmj` serves https://skill-circuit-christmas.vercel.app without SSO |
+| Production alias | Pass — `dpl_5e3J3SSYLzLpdLDPn6dNhxaAisWj` serves https://skill-circuit-christmas.vercel.app without SSO |
+| Public demo | Pass — `/demo` serves the 87-second MP4, poster, and captions; the live video range-requests with HTTP 206 and playback advances |
 | Home proof spotlight | Pass — live home renders "Don't trust the scoreboard" and links to the 60-batch proof Run |
 | One-click judge path | Pass — fresh browser with no extension connects **Try Devnet Burner**, shows the devnet top-up panel, and reports no page errors |
 | Fair-play disclosure | Pass — live `/fair-play` states the public seed, fixed 3,100 ceiling, tie ordering, practice-only assist, and burner key-storage limit |

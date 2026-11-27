@@ -333,7 +333,7 @@ Deployment: `dpl_6odt5rZWHePnVpiCAZuH5ZfUpDDu` → https://skill-circuit-christm
 
 Date: 2026-11-27
 
-Deployment: `dpl_9sQgmBzedq2x12SRBh993nJUcvmj` → https://skill-circuit-christmas.vercel.app
+Deployment: `dpl_5e3J3SSYLzLpdLDPn6dNhxaAisWj` → https://skill-circuit-christmas.vercel.app
 
 ### What changed
 
@@ -347,6 +347,7 @@ Deployment: `dpl_9sQgmBzedq2x12SRBh993nJUcvmj` → https://skill-circuit-christm
 - Added a one-click **Try Devnet Burner** action on the staging screen.
 - Added a home proof spotlight linking directly to a real 60-batch, HASH MATCH run.
 - Disclosed the public-seed perfect-play/bot risk, fixed 3,100 ceiling, tie ordering, and the practice-only assist on `/fair-play`.
+- Published `/demo`, an 87-second narrated walkthrough of the cup, free practice, the settled 597 run, the replay hash, lifecycle signatures, and all 15 ER batches.
 
 ### Evidence
 
@@ -357,6 +358,8 @@ Deployment: `dpl_9sQgmBzedq2x12SRBh993nJUcvmj` → https://skill-circuit-christm
 **Fact:** A hidden internal smoke Cup `5w1CLmuWR6jQBVXGN8Vmif4b5ExgBgSye2eYhojWkznH` completed the full burner path twice: once under `next dev` (score 2,550, P1, proof Run `D1UTg1baPH1pdgPzWGhk4uSvs3xPWf4C2GxHXXsqv8z6`) and once under a production `next build`/`next start` (score 2,550, P2, proof Run `5eYbtY46mfQ8sP3775rhMXYMSXYEk5DB7s84Y1DvgnpY`). The production-mode proof page recomputed `RECOMPUTED SCORE = 2550 · HASH MATCH`. Neither run touched North Pole Circuit.
 
 **Fact:** After all smokes, North Pole Circuit still reports 0 settled entries and 0 leaderboard rows.
+
+**Fact:** The public demo is a 1920&times;1080 H.264 MP4 with a poster and captions. The live page serves it, range requests return HTTP 206, and playback advances in Chromium. The video QA pass reports no issues.
 
 **Fact:** Lint, typecheck, 56 unit tests, production build, and the full 32-test Playwright suite pass with 2 intentional skips (30 passed).
 

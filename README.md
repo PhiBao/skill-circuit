@@ -9,7 +9,8 @@ Submission deadline: **November 27, 2026 at 14:00 UTC**.
 ## Try it in 60 seconds
 
 1. Open the live app: https://skill-circuit-christmas.vercel.app (production alias).
-2. Choose **Practice instead** to play Signal Run without a wallet.
+2. Watch the 87-second demo: https://skill-circuit-christmas.vercel.app/demo.
+3. Choose **Practice instead** to play Signal Run without a wallet.
 3. No wallet extension? Choose **Try Devnet Burner** on the staging screen, then **Get test SOL**.
 4. Tap left/right, swipe, or use ← / →. Survive 60 seconds.
 5. Open **Rank** and paste a wallet to read its portable verified profile.
