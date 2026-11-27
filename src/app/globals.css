@@ -391,7 +391,7 @@ button {
 .wallet-bar {
   display: grid;
   min-height: 72px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 16px;
   border-bottom: 1px solid var(--rule);
@@ -400,15 +400,15 @@ button {
 
 .wallet-connect {
   min-width: 0;
-  justify-self: start;
+  justify-self: end;
 }
 
 .session-status {
   display: grid;
   min-width: 0;
-  justify-items: center;
+  justify-items: start;
   gap: 4px;
-  text-align: center;
+  text-align: left;
 }
 
 .session-action {
@@ -491,19 +491,34 @@ button {
   border-color: var(--timing-white);
 }
 
-.wallet-adapter-modal-overlay {
+.wallet-adapter-modal {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;
   padding: 16px;
   background: rgba(17, 20, 23, 0.96);
 }
 
-.wallet-adapter-modal-wrapper {
+.wallet-adapter-modal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: transparent;
+}
+
+.wallet-adapter-modal-container {
+  position: relative;
+  z-index: 1;
   width: min(100%, 420px);
+}
+
+.wallet-adapter-modal-wrapper {
+  position: relative;
+  width: 100%;
   border: 2px solid var(--rule);
   border-radius: 4px;
   background: var(--board);
@@ -534,11 +549,47 @@ button {
   background: var(--asphalt);
 }
 
+.wallet-adapter-modal-list-more {
+  display: flex;
+  width: calc(100% - 32px);
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 16px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--timing-white);
+  font-family: var(--mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.wallet-adapter-modal-list-more:hover,
+.wallet-adapter-modal-list-more:focus-visible {
+  border-color: var(--verified);
+  color: var(--verified);
+}
+
+.wallet-adapter-modal-middle {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  padding: 24px;
+  color: var(--ink-dim);
+}
+
 .wallet-adapter-modal-button-close {
   position: absolute;
   top: 8px;
   right: 8px;
+  display: flex;
+  width: 48px;
   min-height: 48px;
+  align-items: center;
+  justify-content: center;
   border: 0;
   background: transparent;
   color: var(--timing-white);
@@ -1670,54 +1721,31 @@ canvas:focus-visible {
   margin-top: 16px;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 520px) {
   .wallet-bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 8px 12px;
-  }
-
-  .wallet-connect {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .session-action {
-    grid-column: 2;
-    grid-row: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .session-status {
     grid-column: 1 / -1;
-    grid-row: 2;
-    justify-items: start;
-    text-align: left;
-  }
-}
-
-@media (max-width: 520px) {
-  .wallet-bar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .wallet-connect,
-  .session-action {
-    grid-column: 1;
-    justify-self: stretch;
-    width: 100%;
-  }
-
-  .wallet-connect {
     grid-row: 1;
-  }
-
-  .session-status {
-    grid-row: 2;
     justify-items: center;
     text-align: center;
   }
 
   .session-action {
-    grid-row: 3;
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: stretch;
+    width: 100%;
+  }
+
+  .wallet-connect {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: stretch;
+    width: 100%;
   }
 
   .wallet-control {
@@ -1729,6 +1757,7 @@ canvas:focus-visible {
   .session-action .button {
     width: 100%;
     justify-content: center;
+    padding-inline: 12px;
   }
 
   .marquee-top {

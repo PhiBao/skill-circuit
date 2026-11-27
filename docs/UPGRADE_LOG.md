@@ -207,8 +207,6 @@ Deployment: `dpl_G34x1BqvtT2ESpgMmiHgg71rXurh` → https://magicblock-nu.vercel.
 
 ### Next gap
 
-### Next gap
-
 The hourly product-upgrade loop is complete. Founder-led player/sponsor validation and Gate 3 approval remain the dominant gaps; further feature work without that evidence would be speculative.
 
 ## Manual polish — entry navigation
@@ -241,11 +239,15 @@ Deployment: `dpl_4xQ6FmE7pxfTNtjS5m93RbiyK31k` → https://magicblock-nu.vercel.
 
 Date: 2026-11-26
 
-Deployment: `dpl_2NFbmFP1aUGaawt9RJYgpPMXHSeJ` → https://magicblock-nu.vercel.app
+Deployment: `dpl_94oGd3aS478d8Cq8zamEkMGDUvq4` → https://magicblock-nu.vercel.app
 
 ### What changed
 
 - Replaced the inaccessible wallet dropdown with a native-button menu supporting focus movement, Escape, arrow keys, click-outside close, copy, change-wallet, and disconnect actions.
+- Added the missing wallet-modal layout so **Select wallet** opens a visible dialog instead of appearing to do nothing.
+- Kept modal controls above the click-outside overlay and moved focus into the dialog.
+- Preserved focus through delayed wallet connection and the disconnected-to-connected session-provider remount.
+- Moved the wallet control to the top-right on desktop and the right side of the mobile action row.
 - Rebuilt the wallet bar into aligned wallet, session-status, and session-action zones with responsive mobile stacking.
 - Turned CUPS/PLAY/RANK into equal centered containers with a Play accent and an explicit current-page state.
 - Added `aria-current="page"` for the active Cups, Play, or Rank destination.
@@ -254,9 +256,11 @@ Deployment: `dpl_2NFbmFP1aUGaawt9RJYgpPMXHSeJ` → https://magicblock-nu.vercel.
 
 **Fact:** The header change is presentation-only. Wallet connection, session creation/revocation, Cup reads, gameplay, and proof logic are unchanged.
 
-**Fact:** Navigation E2E verifies the closed dropdown is hidden, all three tabs are centered with 48px minimum height, current-page semantics work, and 320px layout has no horizontal overflow. The full suite passes 22 tests with 2 intentional skips. Lint, typecheck, 54 unit tests, production build, and independent review pass.
+**Fact:** Navigation E2E verifies the Select wallet dialog opens, its controls are not covered by the overlay, focus enters and returns to the trigger, Escape closes it, a delayed 500 ms Phantom connection restores focus to the connected trigger after the session-provider remount, the wallet control sits right of the session action, all three tabs are centered with 48px minimum height, current-page semantics work, and 320px layout has no horizontal overflow. The full suite passes 24 tests with 2 intentional skips. Lint, typecheck, 54 unit tests, production build, and independent review pass.
 
 **Fact:** Live desktop and 390px smoke confirms the wallet menu is closed, Cups is current, all three navigation containers are centered, the Play accent is distinct, and the page has no horizontal overflow.
+
+**Fact:** A live fake-Phantom smoke with a 500 ms connection opens the wallet dialog, selects Phantom, waits for the connected trigger, and confirms focus is on that trigger with no browser errors.
 
 ### Unverified by a person
 

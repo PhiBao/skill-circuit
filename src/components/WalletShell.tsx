@@ -26,9 +26,6 @@ function WalletShellInner({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className="wallet-bar">
-        <div className="wallet-connect">
-          <WalletControl />
-        </div>
         <div className="session-status" aria-live="polite">
           <span className="network-tag">
             {session.sessionToken ? "Session posted · no popups" : "Wallet session required"}
@@ -54,6 +51,9 @@ function WalletShellInner({ children }: { children: React.ReactNode }) {
               {session.isLoading ? "Posting session…" : "Create session"}
             </button>
           )}
+        </div>
+        <div className="wallet-connect">
+          <WalletControl />
         </div>
       </div>
       <NetworkGuard />

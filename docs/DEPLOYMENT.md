@@ -4,8 +4,8 @@
 
 - Project: `kiters-projects-e9e82f9c/magicblock`
 - Production alias: https://magicblock-nu.vercel.app
-- Deployment URL: https://magicblock-gbownbyga-kiters-projects-e9e82f9c.vercel.app
-- Deployment ID: `dpl_2NFbmFP1aUGaawt9RJYgpPMXHSeJ`
+- Deployment URL: https://magicblock-2msrjb8ft-kiters-projects-e9e82f9c.vercel.app
+- Deployment ID: `dpl_94oGd3aS478d8Cq8zamEkMGDUvq4`
 - Framework: Next.js 16 App Router, Node 24, `pnpm build`
 - No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
 - No API routes and no server secrets.
@@ -37,6 +37,7 @@ The public variables in `.env.example` have safe defaults in `src/lib/config.ts`
 | Proof mobile containment | Pass — live proof at 375px keeps `scrollWidth = clientWidth = 375` with all 60 batches expanded; HASH MATCH and 1200×630 proof-card download still pass |
 | Closed-cup copy | Pass — live marquee reads `CUP CLOSED · NO ENTRY FEE` instead of `CLOSES CLOSED` |
 | Header alignment and wallet controls | Pass — live header hides the closed wallet menu, aligns wallet/session/action zones, centers three navigation containers, marks Cups current, and has no 390px overflow |
+| Wallet modal and delayed focus | Pass — live Select wallet opens a usable dialog; a fake 500 ms Phantom connection closes the modal and returns focus to the connected trigger with no browser errors |
 | Practice audio unlock and cue dispatch | Pass — live `data-audio-state=running`, cues advance after Start |
 | Feedback controls | Pass — Sound/Haptics toggles and `P / Esc pauses` render on live build |
 | Share cards | Pass — live rank and proof cards download as 1200×630 PNGs with the production URL |
