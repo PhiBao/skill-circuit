@@ -333,7 +333,7 @@ Deployment: `dpl_6odt5rZWHePnVpiCAZuH5ZfUpDDu` → https://skill-circuit-christm
 
 Date: 2026-11-27
 
-Deployment: `dpl_F83oLznzrZx7Ap3ivEGncqhF5xur` → https://skill-circuit-christmas.vercel.app
+Deployment: `dpl_8v2GJPuFQkcsDJkkgBAAEFNv3VxX` → https://skill-circuit-christmas.vercel.app
 
 ### What changed
 
@@ -345,6 +345,7 @@ Deployment: `dpl_F83oLznzrZx7Ap3ivEGncqhF5xur` → https://skill-circuit-christm
 - Added `DEVNET_FAUCET_SECRET` as a Vercel production secret.
 - Added an optional **Devnet Burner** wallet that creates and stores a disposable browser keypair, so a judge without Phantom or Solflare can still connect, top up SOL, create a session, and finish a verified run.
 - Added a one-click **Try Devnet Burner** action on the staging screen.
+- Added a home proof spotlight linking directly to a real 60-batch, HASH MATCH run.
 - Disclosed the public-seed perfect-play/bot risk, fixed 3,100 ceiling, tie ordering, and the practice-only assist on `/fair-play`.
 
 ### Evidence
