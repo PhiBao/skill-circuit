@@ -23,6 +23,14 @@ pnpm dev
 # open http://localhost:3000
 ```
 
+## Christmas season
+
+- **Cup:** North Pole Circuit
+- **Open through:** December 25, 2026 at 23:59:59 UTC
+- **Purse:** 5 devnet USDC, VRF-seeded and funded
+- **Cup address:** `DRmw1X3kWaiRwNjqZX1JtAnoFtjRAfLaHKnCReW8UXUw`
+- **Source:** https://github.com/PhiBao/skill-circuit
+
 ## What it is
 
 Skill Circuit is a three-lane deterministic arcade game. The base layer owns the prize escrow, shared VRF course, rank, and claims. MagicBlock ER executes the 60 gameplay batches without depositing player funds. A finalized Run returns to the base layer before rank or prize state changes.

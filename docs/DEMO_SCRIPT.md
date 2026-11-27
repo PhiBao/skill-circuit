@@ -62,7 +62,7 @@ Use a human narrator and screen recording only; the agent does not generate vide
 
 | Shot | Exact URL / state | Capture |
 | --- | --- | --- |
-| 1 | `https://skill-circuit-christmas.vercel.app` with Cup `fN31RSWMnFFZXghzJp899vNGCbgmsaoWXLbjmo597Fj`, course seeded, vault 5 USDC | Home marquee + purse + tower |
+| 1 | `https://skill-circuit-christmas.vercel.app` with North Pole Circuit Cup `DRmw1X3kWaiRwNjqZX1JtAnoFtjRAfLaHKnCReW8UXUw`, course seeded, vault 5 USDC | Home marquee + purse + tower |
 | 2 | `https://skill-circuit-christmas.vercel.app/play` | Staging, gantry lights, controls reminder |
 | 3 | Same `/play` after Start practice | In-run clock, lanes, DOM controls, judgement words |
 | 4 | Same `/play` after completion | Practice timing slip with grade and checkpoint |

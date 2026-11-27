@@ -17,10 +17,10 @@ Program selection: **Solana Blitz · V10 · Entertainment Finance**
 | 9 | Description | See below (under 5,000 characters) |
 | 10 | Categories | Games · Payments · Consumer |
 | 11 | Project website | https://skill-circuit-christmas.vercel.app |
-| 12 | GitHub repo | **NEEDS FOUNDER** — local git history exists but no remote is configured; repo must be accessible before submission |
+| 12 | GitHub repo | https://github.com/PhiBao/skill-circuit |
 | 13 | Pitch & Demo | https://skill-circuit-christmas.vercel.app — no video field exists; human demo script is in `docs/DEMO_SCRIPT.md` |
 | 14 | Explorer proof | https://explorer.solana.com/tx/5spY89bn4Y8LxSZ4TKnAh6UnTnezVM4N3TAu3PJLDMUKUhvjp9JL3bDbezf7W8EVteaMpWUbDQ5MVMMMV13ZbwgD?cluster=custom&customUrl=https%3A%2F%2Frpc.magicblock.app%2Fdevnet |
-| 15 | On-chain addresses | Program `5oncRto5NmbaBswisNyFJhjjUjVCXtbB3nNzAtkBdtnA`; Config `3LSg1cdjiWj8Uck1RB4snEYt8y3ZSwQeSuRocNxvoC7H`; live Cup `fN31RSWMnFFZXghzJp899vNGCbgmsaoWXLbjmo597Fj`; proof Run `9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX` |
+| 15 | On-chain addresses | Program `5oncRto5NmbaBswisNyFJhjjUjVCXtbB3nNzAtkBdtnA`; Config `3LSg1cdjiWj8Uck1RB4snEYt8y3ZSwQeSuRocNxvoC7H`; Christmas Cup `DRmw1X3kWaiRwNjqZX1JtAnoFtjRAfLaHKnCReW8UXUw`; proof Run `9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX` |
 | 16 | Additional information | See below |
 | 17 | X account | **NEEDS FOUNDER** |
 | 18 | Team members | **NEEDS FOUNDER** (optional) |
@@ -40,7 +40,7 @@ The product has no custom backend, no API routes, no server signer, and no playe
 
 **Fact:** Everything is devnet-only. Test USDC and test SOL have no monetary value. Nothing was submitted to the event platform before founder approval.
 
-**Fact:** Full E2E suite passes on Chromium mobile and desktop (8 passed, 2 skipped); Rust tests pass 43; local real-ER security negatives pass; `node scripts/record-proof.mjs` passes after T14 cup close/reclaim.
+**Fact:** Full E2E suite passes on Chromium mobile and desktop (26 passed, 2 skipped); Rust tests pass 43; local real-ER security negatives pass; `node scripts/record-proof.mjs` passes after T14 cup close/reclaim.
 
 **Inference:** The weakest area is real-user validation, not implementation. No external players or sponsor have been recruited; the evaluation loop needs founder access to the MagicBlock builder community.
 

@@ -300,3 +300,27 @@ Deployment: `dpl_6DuNJWZDmPs8sCwLuPksHLdp2SpZ` → https://magicblock-nu.vercel.
 ### Next gap
 
 Founder-led player/sponsor validation and Gate 3 approval remain the dominant gaps.
+
+## Christmas season setup
+
+Date: 2026-11-27
+
+### What changed
+
+- Renamed the Vercel project to `skill-circuit-christmas` and assigned the public alias `https://skill-circuit-christmas.vercel.app`.
+- Disabled Vercel SSO deployment protection so the public alias serves the app without a login redirect.
+- Created the public GitHub repository `PhiBao/skill-circuit` and pushed `main`.
+- Created **North Pole Circuit**, a 5 devnet USDC Cup with a sponsor-signed campaign Memo, real VRF seed, December 25 end time, and December 26 claim deadline.
+- Pointed the demo Cup configuration at `DRmw1X3kWaiRwNjqZX1JtAnoFtjRAfLaHKnCReW8UXUw`.
+
+### Evidence
+
+**Fact:** Christmas Cup transactions: create `46o65Z5W1bnsfqnicqCMieg9qc9nS4LmLvQeHDxDMn78xL21CC1KxSoVmEK3rjYDaKTiGmBx2DAzT5vnVeQFbPr8`, VRF request `5Go63UYbeqQXFg7rqKhht1W376WupSDwBgu4Q8GFq2Zgqm9XLEvWDeqtr9UrcDMvAVHgGc5ynJUDPiLiBSK1SjSN`, fund `51T9E5Mpj7LdhAocRu449Ld2Z7bWVyxqxrGoPsD4x8WRNgfPcHWuemhM3CdoG4vfEqshPN7Cn1V4Ah7MwyZHDAXJ`, open `qf5r5Niqmkq9oDwW7LT13FFu5oAsNRvAh2UzQgPYg5buLgr4mMTJs7KmnTxJyLGF9tWGKsNjQApmrQ7J7K6PgLx`.
+
+**Fact:** The program, rules, proof Run, rank data, and settlement path are unchanged. The new Cup uses the same deployed program and VRF queue.
+
+### Unverified by a person
+
+**Fact:** No external sponsor or player has joined North Pole Circuit yet.
+
+**Judgement:** The Christmas cup is live engineering evidence, not customer validation; founder-led recruitment is still required.
