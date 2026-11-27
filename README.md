@@ -100,7 +100,7 @@ Evidence:
 - [`docs/UPGRADE_LOG.md`](docs/UPGRADE_LOG.md) — product upgrade cycles and unverified human-validation notes.
 - [`docs/VALIDATION.md`](docs/VALIDATION.md) — real-user validation blocker; needs founder.
 
-Real: Rust engine, VRF callback, Gum sessions, ER delegation and batches, commitment, SPL transfers, devnet RPC reads. Mocked or synthetic only where explicitly labeled: wallet-extension click journeys in E2E and the `/proof/fixture?fixture=mismatch` replay-mismatch fixture. No generated video or voiceover was produced.
+Real: Rust engine, VRF callback, Gum sessions, ER delegation and batches, commitment, SPL transfers, devnet RPC reads. Mocked or synthetic only where explicitly labeled: wallet-extension click journeys in E2E and the `/proof/fixture?fixture=mismatch` replay-mismatch fixture. The `/demo` walkthrough is a generated 87-second video with synthetic narration; its on-screen chain evidence is real and linked to the proof pages.
 
 ## Provenance and AI disclosure
 

@@ -1,6 +1,6 @@
 # Demo script — live founder walkthrough
 
-Target length: **3 minutes 45 seconds**. Format: one person narrating while driving the live app. No recorded video or voiceover is produced by the agent.
+Target length: **3 minutes 45 seconds**. Format: one person narrating while driving the live app. A separate 87-second `/demo` video uses synthetic narration and live captures; this longer script is for a human walkthrough.
 
 ## 0:00–0:10 — Identity
 
@@ -58,7 +58,7 @@ Show National band, 5,525 rating, 2 verified runs, best 3,100, and last cup P1. 
 
 ## Fallback recording shot list
 
-Use a human narrator and screen recording only; the agent does not generate video or voiceover.
+Use a human narrator and screen recording for this longer script. The shorter `/demo` video is a separate generated asset.
 
 | Shot | Exact URL / state | Capture |
 | --- | --- | --- |

@@ -50,7 +50,7 @@ Evidence labels are kept where a claim could be confused with a measured result.
 
 ## Did you generate a video or voiceover?
 
-**Fact:** No. `docs/DEMO_SCRIPT.md` and `docs/TECHNICAL_WALKTHROUGH.md` are scripts and a fallback shot list only. A human must record or present them.
+**Fact:** The 87-second `/demo` video and its synthetic narration were generated for this submission. `docs/DEMO_SCRIPT.md` and `docs/TECHNICAL_WALKTHROUGH.md` remain scripts for a human walkthrough. The on-screen chain evidence in the video is real and linked from the proof pages.
 
 ## Are you submitting?
 
