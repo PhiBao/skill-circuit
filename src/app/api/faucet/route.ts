@@ -38,6 +38,9 @@ function faucetKeypair() {
 }
 
 export async function POST(request: Request) {
+  if (publicConfig.appEnv !== "devnet") {
+    return Response.json({ error: "The app faucet is devnet-only." }, { status: 503 });
+  }
   const now = Date.now();
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (recent(rateStore.ips.get(ip), now)) {

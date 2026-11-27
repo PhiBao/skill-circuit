@@ -191,8 +191,8 @@ export async function prepareVerifiedRun({
     .transaction();
   startTransaction.feePayer = wallet.publicKey;
   startTransaction.recentBlockhash = (await baseConnection.getLatestBlockhash("confirmed")).blockhash;
-  const walletSigned = await wallet.signTransaction(startTransaction);
-  const startSigned = await activeSession.signTransaction(walletSigned, baseConnection);
+  const sessionSigned = await activeSession.signTransaction(startTransaction, baseConnection);
+  const startSigned = await wallet.signTransaction(sessionSigned);
   const startSignature = await baseConnection.sendRawTransaction(startSigned.serialize(), {
     skipPreflight: false,
   });

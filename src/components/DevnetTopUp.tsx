@@ -61,7 +61,7 @@ export function DevnetTopUp() {
             ? "Test SOL sent. Balance refreshed."
             : status === "already"
               ? "Wallet already funded. Balance refreshed."
-              : "Get 0.05 free devnet SOL from the app faucet, once per wallet per day."}
+              : "Get 0.05 free devnet SOL from the app faucet, once per wallet and network per day."}
         </p>
       </div>
       <button className="button" type="button" disabled={status === "funding"} onClick={() => void topUp()}>

@@ -354,6 +354,8 @@ Deployment: `dpl_8v2GJPuFQkcsDJkkgBAAEFNv3VxX` → https://skill-circuit-christm
 
 **Fact:** A pre-funded injectable Devnet Burner connected with no browser wallet and created a real Gum session (`SESSION POSTED · NO POPUPS`). The app faucet and burner were also exercised separately. No internal burner run was settled into the live Christmas leaderboard, avoiding a fake-player signal.
 
+**Fact:** A hidden internal smoke Cup `5w1CLmuWR6jQBVXGN8Vmif4b5ExgBgSye2eYhojWkznH` completed the full burner path: wallet, session, start/delegate, 60 batches, commit/undelegate, base settlement, score 2,550, P1, and proof Run `D1UTg1baPH1pdgPzWGhk4uSvs3xPWf4C2GxHXXsqv8z6`. This validated the wallet/session signature order fix without posting an internal entry to North Pole Circuit.
+
 **Fact:** Lint, typecheck, 55 unit tests, production build, and the full 32-test Playwright suite pass with 2 intentional skips (30 passed).
 
 **Fact:** The Rust program, v1 rules, action bytes, checkpoints, proof Run, settlement, and rank logic were not changed.
