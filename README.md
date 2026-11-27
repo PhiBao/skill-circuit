@@ -59,7 +59,9 @@ Skill Circuit is a three-lane deterministic arcade game. The base layer owns the
 | ER transaction decoding and proof model | [`src/lib/chain/proof-client.ts`](src/lib/chain/proof-client.ts) |
 | In-browser replay | [`src/components/ReplayPlayer.tsx`](src/components/ReplayPlayer.tsx) |
 
-Architecture: [`docs/ARCHITECTURE_DIAGRAM.svg`](docs/ARCHITECTURE_DIAGRAM.svg).
+![Sequence diagram: the sponsor funds the vault, base VRF seeds the course, the player starts a run, MagicBlock ER executes 60 session-signed batches, commit and undelegate return the run to base, settlement posts rank, and the proof page replays it to a matching hash.](docs/VERIFIED_RUN_FLOW.svg)
+
+Time flows down. The base layer owns the vault, VRF course, and rank; only the Run account is delegated to MagicBlock ER, and one commit returns it before settlement. The full component map is in [`docs/ARCHITECTURE_DIAGRAM.svg`](docs/ARCHITECTURE_DIAGRAM.svg).
 
 ## UX
 

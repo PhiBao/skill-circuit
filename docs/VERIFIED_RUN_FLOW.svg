@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="verified-run-title verified-run-desc" id="verified-run-flow-root">
+        <title id="verified-run-title">How a verified Skill Circuit run settles</title>
+        <desc id="verified-run-desc">Sequence diagram showing a sponsor-funded cup and VRF-seeded course, a player starting a run on Solana base, delegating it to MagicBlock ER, submitting 60 session-signed batches, committing and undelegating, settling rank on base, and a proof page re-reading and replaying the run to a matching hash.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #verified-run-flow-root { --color-paper: #070a10;
+      --color-ink: #eef2f7;
+      --color-muted: #9aa7b8;
+      --color-accent: #00c2a8;
+      --font-sans: 'Geist', 'Helvetica Neue', Arial, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-mono: 'Geist Mono', 'SFMono-Regular', Consolas, monospace; }
+      #verified-run-flow-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #verified-run-flow-root .diagram-container { width: 100%; overflow-x: auto; }
+      #verified-run-flow-root .diagram-container { overflow-x: visible; }</style>
+          <marker id="verified-run-flow-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#9aa7b8"/>
+          </marker>
+          <marker id="verified-run-flow-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#00c2a8"/>
+          </marker>
+          <marker id="verified-run-flow-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#67e8f9"/>
+          </marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#070a10"/>
+
+        <text x="40" y="24" fill="#6b7690" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8" font-weight="500" letter-spacing="1.6">SKILL CIRCUIT · VERIFIED RUN</text>
+        <text x="40" y="54" fill="#eef2f7" font-family="'Instrument Serif', Georgia, serif" font-size="30" font-weight="400">How a verified run settles</text>
+        <text x="40" y="76" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8.5">Sponsor funds the USDC vault; base VRF seeds the shared course.</text>
+
+        <!-- Lifelines -->
+        <line x1="130" y1="144" x2="130" y2="680" stroke="#eef2f7" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="400" y1="144" x2="400" y2="680" stroke="#eef2f7" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="660" y1="144" x2="660" y2="680" stroke="#eef2f7" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="880" y1="144" x2="880" y2="680" stroke="#eef2f7" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- Activation bars -->
+        <rect x="126" y="204" width="8" height="116" fill="#eef2f7" fill-opacity="0.06" stroke="#6b7690" stroke-width="0.8"/>
+        <rect x="396" y="204" width="8" height="64" fill="#eef2f7" fill-opacity="0.06" stroke="#6b7690" stroke-width="0.8"/>
+        <rect x="396" y="412" width="8" height="64" fill="#eef2f7" fill-opacity="0.06" stroke="#6b7690" stroke-width="0.8"/>
+        <rect x="396" y="516" width="8" height="64" fill="#eef2f7" fill-opacity="0.06" stroke="#6b7690" stroke-width="0.8"/>
+        <rect x="656" y="256" width="8" height="168" fill="#00c2a8" fill-opacity="0.10" stroke="#00c2a8" stroke-width="0.8"/>
+        <rect x="876" y="516" width="8" height="116" fill="#eef2f7" fill-opacity="0.06" stroke="#6b7690" stroke-width="0.8"/>
+
+        <!-- Messages -->
+        <line x1="134" y1="208" x2="396" y2="208" stroke="#9aa7b8" stroke-width="1.2" marker-end="url(#verified-run-flow-arrow)"/>
+        <line x1="404" y1="260" x2="656" y2="260" stroke="#9aa7b8" stroke-width="1.2" marker-end="url(#verified-run-flow-arrow)"/>
+        <line x1="134" y1="312" x2="656" y2="312" stroke="#00c2a8" stroke-width="1.4" marker-end="url(#verified-run-flow-arrow-accent)"/>
+        <path d="M 664 364 H 692 Q 700 364 700 372 V 380 Q 700 388 692 388 H 664" fill="none" stroke="#9aa7b8" stroke-width="1.2" marker-end="url(#verified-run-flow-arrow)"/>
+        <line x1="656" y1="416" x2="404" y2="416" stroke="#9aa7b8" stroke-width="1.2" marker-end="url(#verified-run-flow-arrow)"/>
+        <path d="M 404 468 H 432 Q 440 468 440 476 V 484 Q 440 492 432 492 H 404" fill="none" stroke="#9aa7b8" stroke-width="1.2" marker-end="url(#verified-run-flow-arrow)"/>
+        <line x1="876" y1="520" x2="404" y2="520" stroke="#67e8f9" stroke-width="1.2" marker-end="url(#verified-run-flow-arrow-link)"/>
+        <line x1="404" y1="572" x2="876" y2="572" stroke="#9aa7b8" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#verified-run-flow-arrow)"/>
+        <path d="M 884 624 H 912 Q 920 624 920 632 V 640 Q 920 648 912 648 H 884" fill="none" stroke="#00c2a8" stroke-width="1.4" marker-end="url(#verified-run-flow-arrow-accent)"/>
+
+        <!-- Arrow labels with opaque masks -->
+        <rect x="240" y="188" width="52" height="12" rx="2" fill="#070a10"/>
+        <text x="266" y="197" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="9" text-anchor="middle" letter-spacing="0.4">START RUN</text>
+
+        <rect x="498" y="240" width="64" height="12" rx="2" fill="#070a10"/>
+        <text x="530" y="249" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="9" text-anchor="middle" letter-spacing="0.4">DELEGATE RUN</text>
+
+        <rect x="238" y="292" width="58" height="12" rx="2" fill="#070a10"/>
+        <text x="267" y="301" fill="#00c2a8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="9" text-anchor="middle" letter-spacing="0.4">60 BATCHES</text>
+
+        <rect x="704" y="372" width="52" height="12" rx="2" fill="#070a10"/>
+        <text x="730" y="381" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="9" text-anchor="middle" letter-spacing="0.4">FINALIZE</text>
+
+        <rect x="506" y="396" width="48" height="12" rx="2" fill="#070a10"/>
+        <text x="530" y="405" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="9" text-anchor="middle" letter-spacing="0.4">COMMIT</text>
+
+        <rect x="444" y="476" width="62" height="12" rx="2" fill="#070a10"/>
+        <text x="475" y="485" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="9" text-anchor="middle" letter-spacing="0.4">SETTLE RANK</text>
+
+        <rect x="744" y="500" width="48" height="12" rx="2" fill="#070a10"/>
+        <text x="768" y="509" fill="#67e8f9" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="9" text-anchor="middle" letter-spacing="0.4">READ RUN</text>
+
+        <rect x="740" y="552" width="76" height="12" rx="2" fill="#070a10"/>
+        <text x="778" y="561" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="9" text-anchor="middle" letter-spacing="0.4">SIGNED BATCHES</text>
+
+        <rect x="926" y="632" width="64" height="12" rx="2" fill="#070a10"/>
+        <text x="958" y="641" fill="#00c2a8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="9" text-anchor="middle" letter-spacing="0.4">HASH MATCH</text>
+
+        <!-- Actors -->
+        <rect x="45" y="92" width="170" height="52" rx="6" fill="#0d121b" stroke="#263040" stroke-width="1"/>
+        <text x="130" y="116" fill="#eef2f7" font-family="'Geist', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Player + app</text>
+        <text x="130" y="132" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8" text-anchor="middle">wallet + Gum session</text>
+
+        <rect x="315" y="92" width="170" height="52" rx="6" fill="#0d121b" stroke="#263040" stroke-width="1"/>
+        <text x="400" y="116" fill="#eef2f7" font-family="'Geist', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Solana base</text>
+        <text x="400" y="132" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8" text-anchor="middle">program + USDC vault</text>
+
+        <rect x="575" y="92" width="170" height="52" rx="6" fill="#0c1a18" stroke="#00c2a8" stroke-width="1.2"/>
+        <text x="660" y="116" fill="#eef2f7" font-family="'Geist', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle">MagicBlock ER</text>
+        <text x="660" y="132" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8" text-anchor="middle">delegated run account</text>
+
+        <rect x="795" y="92" width="170" height="52" rx="6" fill="#0d121b" stroke="#263040" stroke-width="1"/>
+        <text x="880" y="116" fill="#eef2f7" font-family="'Geist', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Proof page</text>
+        <text x="880" y="132" fill="#9aa7b8" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8" text-anchor="middle">public verifier</text>
+
+        <!-- Legend -->
+        <line x1="40" y1="704" x2="960" y2="704" stroke="#eef2f7" stroke-opacity="0.12" stroke-width="0.8"/>
+        <line x1="40" y1="726" x2="72" y2="726" stroke="#9aa7b8" stroke-width="1.2"/>
+        <text x="82" y="729" fill="#6b7690" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8" letter-spacing="0.8">CALL</text>
+        <line x1="180" y1="726" x2="212" y2="726" stroke="#9aa7b8" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <text x="222" y="729" fill="#6b7690" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8" letter-spacing="0.8">RETURN</text>
+        <line x1="330" y1="726" x2="362" y2="726" stroke="#00c2a8" stroke-width="1.4"/>
+        <text x="372" y="729" fill="#6b7690" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8" letter-spacing="0.8">VERIFIED RESULT</text>
+        <text x="840" y="729" fill="#6b7690" font-family="'Geist Mono', 'SFMono-Regular', Consolas, monospace" font-size="8" letter-spacing="0.8">TIME FLOWS DOWN</text>
+      </svg>
