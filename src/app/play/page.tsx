@@ -274,13 +274,25 @@ export default function PlayPage() {
                 <button className="button" type="button" disabled={busy} onClick={startPractice}>
                   Practice instead
                 </button>
+                {!wallet.publicKey ? (
+                  <button
+                    className="button button-verified"
+                    type="button"
+                    onClick={() => {
+                      const burner = wallet.wallets.find((item) => item.adapter.name === "Devnet Burner");
+                      if (burner) wallet.select(burner.adapter.name);
+                    }}
+                  >
+                    Try Devnet Burner
+                  </button>
+                ) : null}
               </div>
               <p className="overlay-note">
                 First verified run may ask for profile, session, and start approvals.{" "}
                 <Link className="risk-link" href="/fair-play">Fair play &amp; run limits</Link>
               </p>
               {!wallet.publicKey ? (
-                <p className="overlay-note">No wallet extension? Choose <strong>Devnet Burner</strong> from Select wallet.</p>
+                <p className="overlay-note">No wallet extension? Use <strong>Try Devnet Burner</strong> below.</p>
               ) : null}
             </div>
           </section>

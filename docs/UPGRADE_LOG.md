@@ -344,6 +344,7 @@ Deployment: `dpl_H7mNvZPyVeyzX7vCNEV6YEHzrMfX` → https://skill-circuit-christm
 - Renamed player-facing `Cup tower` to `Leaderboard`, `Season lamps` to `Career milestones`, and removed batch jargon from the play footer.
 - Added `DEVNET_FAUCET_SECRET` as a Vercel production secret.
 - Added an optional **Devnet Burner** wallet that creates and stores a disposable browser keypair, so a judge without Phantom or Solflare can still connect, top up SOL, create a session, and finish a verified run.
+- Added a one-click **Try Devnet Burner** action on the staging screen.
 - Disclosed the public-seed perfect-play/bot risk, fixed 3,100 ceiling, tie ordering, and the practice-only assist on `/fair-play`.
 
 ### Evidence
