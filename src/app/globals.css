@@ -1962,6 +1962,42 @@ canvas:focus-visible {
   }
 }
 
+.proof-spotlight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 32px;
+  border: 1px solid var(--verified);
+  padding: 20px;
+  background: rgba(0, 194, 168, 0.06);
+}
+
+.proof-spotlight h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(24px, 4vw, 38px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.proof-spotlight p:not(.eyebrow) {
+  max-width: 680px;
+  margin: 10px 0 0;
+  color: var(--ink-dim);
+}
+
+.proof-spotlight .button {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 760px) {
+  .proof-spotlight {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .footer-rule {
   margin-top: 32px;
   border-top: 2px solid var(--rule);

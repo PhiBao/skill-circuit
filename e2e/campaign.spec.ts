@@ -11,4 +11,9 @@ test("live campaign identity resolves from the sponsor-signed memo", async ({ pa
     "href",
     "https://skill-circuit-christmas.vercel.app",
   );
+  await expect(page.getByRole("heading", { name: /Don't trust the scoreboard/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Verify the run" })).toHaveAttribute(
+    "href",
+    "/proof/9sYYr58GQESETsbwhSVMGF2b1KKFqScTNFfTmTG2pVNX",
+  );
 });
