@@ -4,8 +4,8 @@
 
 - Project: `kiters-projects-e9e82f9c/skill-circuit-christmas`
 - Production alias: https://skill-circuit-christmas.vercel.app
-- Deployment URL: https://skill-circuit-christmas-7znc6wj24-kiters-projects-e9e82f9c.vercel.app
-- Deployment ID: `dpl_H7mNvZPyVeyzX7vCNEV6YEHzrMfX`
+- Deployment URL: https://skill-circuit-christmas-o9mslvzg8-kiters-projects-e9e82f9c.vercel.app
+- Deployment ID: `dpl_F83oLznzrZx7Ap3ivEGncqhF5xur`
 - Framework: Next.js 16 App Router, Node 24, `pnpm build`
 - No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
 - One server route: `/api/faucet` sends a small, rate-limited devnet SOL top-up. Its dedicated faucet key is a Vercel secret and has no program, escrow, rank, or payout authority.

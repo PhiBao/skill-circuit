@@ -333,7 +333,7 @@ Deployment: `dpl_6odt5rZWHePnVpiCAZuH5ZfUpDDu` → https://skill-circuit-christm
 
 Date: 2026-11-27
 
-Deployment: `dpl_H7mNvZPyVeyzX7vCNEV6YEHzrMfX` → https://skill-circuit-christmas.vercel.app
+Deployment: `dpl_F83oLznzrZx7Ap3ivEGncqhF5xur` → https://skill-circuit-christmas.vercel.app
 
 ### What changed
 
