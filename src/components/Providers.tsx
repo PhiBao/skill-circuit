@@ -6,12 +6,13 @@ import { PhantomWalletAdapter, SolflareWalletAdapter } from "@solana/wallet-adap
 import { useEffect, useMemo, useState } from "react";
 import { WalletShell } from "@/components/WalletShell";
 import { CupStatusContext, type CupStatus } from "@/components/CupStatusContext";
+import { DevnetBurnerWalletAdapter } from "@/lib/chain/burner-wallet";
 import { publicConfig } from "@/lib/config";
 import { fetchCupView } from "@/lib/chain/cup-client";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const wallets = useMemo(
-    () => [new PhantomWalletAdapter(), new SolflareWalletAdapter()],
+    () => [new PhantomWalletAdapter(), new SolflareWalletAdapter(), new DevnetBurnerWalletAdapter()],
     [],
   );
   const [cupStatus, setCupStatus] = useState<CupStatus>({ cup: null, error: null });

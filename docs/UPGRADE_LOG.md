@@ -341,15 +341,18 @@ Date: 2026-11-27
 - Moved the long devnet/anti-abuse warning below the CTA and replaced it with one Fair play link.
 - Renamed player-facing `Cup tower` to `Leaderboard`, `Season lamps` to `Career milestones`, and removed batch jargon from the play footer.
 - Added `DEVNET_FAUCET_SECRET` as a Vercel production secret.
+- Added an optional **Devnet Burner** wallet that creates and stores a disposable browser keypair, so a judge without Phantom or Solflare can still connect, top up SOL, create a session, and finish a verified run.
 
 ### Evidence
 
 **Fact:** The local route smoke sent exactly 50,000,000 lamports to a fresh wallet and returned HTTP 429 on the second request. The faucet key has no program, escrow, rank, or payout authority.
 
+**Fact:** A pre-funded injectable Devnet Burner connected with no browser wallet and created a real Gum session (`SESSION POSTED · NO POPUPS`). The app faucet and burner were also exercised separately. No internal burner run was settled into the live Christmas leaderboard, avoiding a fake-player signal.
+
 **Fact:** The Rust program, v1 rules, action bytes, checkpoints, proof Run, settlement, and rank logic were not changed.
 
 ### Unverified by a person
 
-**Fact:** A fresh judge browser with no wallet extension still cannot complete a verified run without installing a supported wallet; the optional burner-wallet fallback was not built.
+**Fact:** No fresh human judge has completed the burner-wallet path on a physical device. Automated coverage verifies wallet creation/connection and faucet UI; real session approvals and a settled burner run still need a person.
 
 **Judgement:** The top-up removes the devnet-SOL dead end for wallet users, but wallet installation and device approval remain the main onboarding risk.

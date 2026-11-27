@@ -49,7 +49,8 @@ export function DevnetTopUp() {
     }
   };
 
-  if (!publicKey || balance === null || balance >= LOW_BALANCE) return null;
+  if (!publicKey || balance === null) return null;
+  if (balance >= LOW_BALANCE && status === "idle") return null;
 
   return (
     <div className="devnet-topup">

@@ -30,6 +30,17 @@ test("wallet focus follows a delayed Phantom connection", async ({ page }) => {
   await expect(connectedTrigger).toBeFocused();
 });
 
+test("devnet burner connects without a browser wallet", async ({ page }) => {
+  await page.goto("/play", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Select wallet" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor({ state: "visible" });
+  await dialog.getByRole("button", { name: "Devnet Burner" }).click();
+  await dialog.waitFor({ state: "hidden" });
+  await expect(page.locator('.wallet-control .wallet-button[title="Devnet Burner"]')).toBeVisible();
+  await expect(page.getByText("Need devnet SOL for fees?")).toBeVisible();
+});
+
 test("header aligns wallet controls and centered navigation containers", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/", { waitUntil: "networkidle" });

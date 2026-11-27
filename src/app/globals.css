@@ -498,7 +498,7 @@ button {
   inset: 0;
   z-index: 1000;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   overflow-y: auto;
   padding: 16px;
@@ -516,6 +516,7 @@ button {
   position: relative;
   z-index: 1;
   width: min(100%, 420px);
+  margin: auto 0;
 }
 
 .wallet-adapter-modal-wrapper {

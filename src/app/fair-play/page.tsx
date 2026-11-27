@@ -13,6 +13,7 @@ const SECTIONS = [
     items: [
       "Test SOL and test USDC have no monetary value.",
       "Verified runs and sponsor transactions require devnet SOL for network fees; practice does not require a wallet.",
+      "The optional Devnet Burner stores a disposable signing key in this browser's local storage. Do not reuse it for mainnet or valuable assets.",
       "There is no mainnet deployment or real-money payout in this build.",
       "No external security audit, production operations review, or regulatory approval is claimed.",
       "A mainnet launch would require a separate security, legal, and payout review.",
