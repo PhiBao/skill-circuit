@@ -333,6 +333,8 @@ Deployment: `dpl_6odt5rZWHePnVpiCAZuH5ZfUpDDu` → https://skill-circuit-christm
 
 Date: 2026-11-27
 
+Deployment: `dpl_H7mNvZPyVeyzX7vCNEV6YEHzrMfX` → https://skill-circuit-christmas.vercel.app
+
 ### What changed
 
 - Added a one-tap devnet SOL top-up in verified staging. `/api/faucet` sends 0.05 SOL only when the wallet is below 0.02 SOL, with wallet/IP 24-hour limits and a dedicated non-authority key.
@@ -349,6 +351,8 @@ Date: 2026-11-27
 **Fact:** The local route smoke sent exactly 50,000,000 lamports to a fresh wallet and returned HTTP 429 on the second request. The faucet key has no program, escrow, rank, or payout authority.
 
 **Fact:** A pre-funded injectable Devnet Burner connected with no browser wallet and created a real Gum session (`SESSION POSTED · NO POPUPS`). The app faucet and burner were also exercised separately. No internal burner run was settled into the live Christmas leaderboard, avoiding a fake-player signal.
+
+**Fact:** Lint, typecheck, 55 unit tests, production build, and the full 32-test Playwright suite pass with 2 intentional skips (30 passed).
 
 **Fact:** The Rust program, v1 rules, action bytes, checkpoints, proof Run, settlement, and rank logic were not changed.
 
