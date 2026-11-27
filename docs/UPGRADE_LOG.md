@@ -333,7 +333,7 @@ Deployment: `dpl_6odt5rZWHePnVpiCAZuH5ZfUpDDu` → https://skill-circuit-christm
 
 Date: 2026-11-27
 
-Deployment: `dpl_8v2GJPuFQkcsDJkkgBAAEFNv3VxX` → https://skill-circuit-christmas.vercel.app
+Deployment: `dpl_9sQgmBzedq2x12SRBh993nJUcvmj` → https://skill-circuit-christmas.vercel.app
 
 ### What changed
 
@@ -356,7 +356,7 @@ Deployment: `dpl_8v2GJPuFQkcsDJkkgBAAEFNv3VxX` → https://skill-circuit-christm
 
 **Fact:** A hidden internal smoke Cup `5w1CLmuWR6jQBVXGN8Vmif4b5ExgBgSye2eYhojWkznH` completed the full burner path: wallet, session, start/delegate, 60 batches, commit/undelegate, base settlement, score 2,550, P1, and proof Run `D1UTg1baPH1pdgPzWGhk4uSvs3xPWf4C2GxHXXsqv8z6`. This validated the wallet/session signature order fix without posting an internal entry to North Pole Circuit.
 
-**Fact:** Lint, typecheck, 55 unit tests, production build, and the full 32-test Playwright suite pass with 2 intentional skips (30 passed).
+**Fact:** Lint, typecheck, 56 unit tests, production build, and the full 32-test Playwright suite pass with 2 intentional skips (30 passed).
 
 **Fact:** The Rust program, v1 rules, action bytes, checkpoints, proof Run, settlement, and rank logic were not changed.
 
