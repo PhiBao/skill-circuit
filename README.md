@@ -60,6 +60,7 @@ Architecture: [`docs/ARCHITECTURE_DIAGRAM.svg`](docs/ARCHITECTURE_DIAGRAM.svg).
 - Rank passport: licence band, season lamps with text labels, bests, podiums, public wallet verifier, a shareable rank card, and a live next-run action with cup status, attempts, countdown, and rating gate.
 - Fair play & risk: a linked disclosure covers devnet-only assets, wallet attempt limits, abandoned attempts, Sybil/KYC limits, RPC trust, sponsor responsibilities, and mainnet non-readiness.
 - Practice is always labeled **Practice — not verified** and never writes chain state.
+- Practice includes a next-safe-lane cue and the same 60-second deterministic clock as verified play.
 
 ## Hackathon relevance
 

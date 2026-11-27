@@ -390,12 +390,14 @@ button {
 
 .wallet-bar {
   display: grid;
+  width: min(100%, 1120px);
   min-height: 72px;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 16px;
+  margin: 0 auto;
   border-bottom: 1px solid var(--rule);
-  padding: 8px 0;
+  padding: 8px 16px;
 }
 
 .wallet-connect {
@@ -778,6 +780,26 @@ canvas:focus-visible {
 
 .run-clock-urgent {
   color: var(--caution);
+}
+
+.practice-cue {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 12px;
+  background: rgba(0, 194, 168, 0.08);
+  color: var(--ink-dim);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.practice-cue strong {
+  color: var(--verified);
 }
 
 .feedback-strip {

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { formatCountdown, shortAddress } from "@/lib/format";
+import { formatCupWindow, shortAddress } from "@/lib/format";
 import {
   attemptsLeft,
   returnMode,
@@ -20,7 +20,7 @@ const LABELS: Record<ReturnMode, string> = {
   unavailable: "Cup offline",
 };
 
-function detailFor(mode: ReturnMode, cup: ReturnCupView | null) {
+function detailFor(mode: ReturnMode, cup: ReturnCupView | null, now: number | null) {
   if (!cup || mode === "unavailable") return "Live cup state could not be read. Practice remains available.";
   if (mode === "unsettled") return "An earlier attempt has not settled. Review it before starting another.";
   if (mode === "exhausted") return "All three attempts are recorded for this cup. Your portable rank is unchanged.";
@@ -28,7 +28,8 @@ function detailFor(mode: ReturnMode, cup: ReturnCupView | null) {
   if (cup.courseState !== "seeded") return "The shared course is waiting for its VRF seed.";
   if (!cup.funded) return "The sponsor purse is not fully funded yet.";
   if (cup.state !== "open") return "This cup is not open for verified runs.";
-  if (mode === "waiting") return "This cup has closed. Existing proofs and rank remain readable.";
+  if (mode === "waiting" && now !== null && now >= cup.endsAt) return "This cup window has ended. Existing proofs and rank remain readable.";
+  if (mode === "waiting") return "This cup is not accepting verified runs right now.";
   return "The cup is funded, VRF-seeded, and open for verified play.";
 }
 
@@ -75,14 +76,14 @@ export function ReturnCard({
           <p className="return-sponsor">Sponsored by {cup.sponsorName ?? shortAddress(cup.sponsor)}</p>
           <dl className="return-stats">
             <div><dt>Attempts</dt><dd>{attemptsLeft(cup)} / 3 left</dd></div>
-            <div><dt>Closes</dt><dd>{now === null ? "—" : formatCountdown(cup.endsAt - now)}</dd></div>
+            <div><dt>Window</dt><dd>{now === null ? "—" : formatCupWindow(cup.state, cup.endsAt, now)}</dd></div>
             <div><dt>Current</dt><dd>{cup.position ? `P${cup.position}` : cup.bestScore > 0 ? cup.bestScore.toLocaleString() : "—"}</dd></div>
           </dl>
           <p className="return-target">{returnTarget(cup, portableBest)}</p>
-          <p className="return-detail">{detailFor(mode, cup)}</p>
+          <p className="return-detail">{detailFor(mode, cup, now)}</p>
         </>
       ) : (
-        <p className="return-detail">{detailFor(mode, cup)}</p>
+        <p className="return-detail">{detailFor(mode, cup, now)}</p>
       )}
       <Link className={`button${mode === "ready" ? " button-primary" : ""}`} href={action.href}>
         {action.label}

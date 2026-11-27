@@ -267,3 +267,36 @@ Deployment: `dpl_94oGd3aS478d8Cq8zamEkMGDUvq4` → https://magicblock-nu.vercel.
 **Fact:** Connected-wallet dropdown behavior has not been manually tested with Phantom or Solflare on a physical device.
 
 **Judgement:** The disconnected-header bug from the screenshot is fixed; connected-wallet interaction should be included in the next manual device pass.
+
+## Manual polish — cup window and practice fairness
+
+Date: 2026-11-27
+
+Deployment: `dpl_6DuNJWZDmPs8sCwLuPksHLdp2SpZ` → https://magicblock-nu.vercel.app
+
+### What changed
+
+- Distinguished an onchain-open Cup whose scheduled window has expired from a program-closed Cup.
+- Shows `WINDOW ENDED` consistently on the purse, marquee, return card, and verified staging; verified start is disabled before a transaction is attempted.
+- Added 16px side padding to the full-width wallet bar so controls align with the app frame.
+- Added a practice-only **Next safe lane** cue derived from the same deterministic course event.
+- Fixed an off-by-one preview bug so the canvas obstacle and cue show the same event the engine resolves at the hit line.
+- Kept the Rust program, TypeScript rules, action bytes, rules version, checkpoints, proof replay, and verified difficulty unchanged.
+
+### Evidence
+
+**Fact:** Practice remains 60 seconds: 600 ticks at 100ms per tick. The new cue is presentation-only and never changes actions, score, collisions, or rank. The existing 20-tick invulnerability rule still prevents back-to-back shield loss on consecutive events.
+
+**Fact:** Unit tests cover ended-open versus closed Cup labels and verify that generated course events always leave a safe lane within two moves. Lint, typecheck, 55 unit tests, production build, and targeted cup/practice/header E2E pass. The full suite passes 26 tests with 2 intentional skips.
+
+**Fact:** Live smoke confirms `WINDOW ENDED`, disabled verified start, 16px wallet padding, one Practice action, a 60-second practice clock, the safe-lane cue, and the existing proof score 2425 with HASH MATCH.
+
+### Unverified by a person
+
+**Fact:** No player has compared the assisted practice cue with verified play on a physical device.
+
+**Judgement:** Keep the cue practice-only unless player testing shows a broader readability problem; changing verified rules would require a new program deployment and invalidate the existing proof path.
+
+### Next gap
+
+Founder-led player/sponsor validation and Gate 3 approval remain the dominant gaps.

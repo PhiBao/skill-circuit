@@ -11,6 +11,7 @@ export type StateKind =
   | "session-expired"
   | "abandoned-run"
   | "cup-closed"
+  | "cup-ended"
   | "already-claimed"
   | "no-qualifiers"
   | "verification-pending"
@@ -56,6 +57,11 @@ const COPY: Record<StateKind, { title: string; body: string; tone: "caution" | "
   "cup-closed": {
     title: "Cup closed",
     body: "No new verified attempts can start. Existing proofs and portable rank remain readable.",
+    tone: "caution",
+  },
+  "cup-ended": {
+    title: "Cup window ended",
+    body: "The scheduled Cup window has ended. No new verified attempts can start; existing proofs and portable rank remain readable.",
     tone: "caution",
   },
   "already-claimed": {

@@ -114,7 +114,7 @@ export async function prepareVerifiedRun({
   const courseAccount = await (baseProgram.account as any).course.fetch(course);
   if (cup.state.open === undefined) throw new Error("This cup is not open");
   if (courseAccount.state.seeded === undefined) throw new Error("The course seed is still pending");
-  if (Math.floor(Date.now() / 1000) >= Number(cup.endsAt)) throw new Error("This cup has closed");
+  if (Math.floor(Date.now() / 1000) >= Number(cup.endsAt)) throw new Error("This cup window has ended");
 
   const profile = profilePda(wallet.publicKey);
   let profileAccount: any;

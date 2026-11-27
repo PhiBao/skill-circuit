@@ -17,6 +17,12 @@ function safeAction(tick: number, lane: number) {
   return safe[0] < lane ? 1 : safe[0] > lane ? 2 : 0;
 }
 
+async function expectSafeCue(page: Page, tick: number) {
+  const cue = await page.locator(".practice-cue").getAttribute("data-incoming-lane");
+  const expected = ["left", "center", "right"][courseEvent(SEED, Math.floor(tick / 6)).orbLane];
+  expect(cue).toBe(expected);
+}
+
 async function activateByTab(page: Page, label: string) {
   for (let step = 0; step < 30; step += 1) {
     await page.keyboard.press("Tab");
@@ -42,6 +48,7 @@ async function completePractice(page: Page, keyboardOnly: boolean) {
     await choosePractice.click();
   }
   await page.getByRole("button", { name: "Start practice" }).waitFor();
+  await expectSafeCue(page, 0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   for (const name of ["Move left", "Move right", "Pause run"]) {
     const box = await page.getByRole("button", { name }).boundingBox();
@@ -78,6 +85,7 @@ async function completePractice(page: Page, keyboardOnly: boolean) {
       tick: Number(canvas.dataset.tick),
       lane: Number(canvas.dataset.lane),
     }));
+    if (before.tick === 18) await expectSafeCue(page, before.tick);
     if (before.tick >= 600) break;
     const action = safeAction(before.tick, before.lane);
     if (action !== 0) {

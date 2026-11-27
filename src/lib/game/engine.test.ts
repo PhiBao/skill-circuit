@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../../test-vectors/signal-run-v1.json";
-import { checkpointHex, createGameState, advanceBatch, TICKS_PER_BATCH } from "./engine";
+import { checkpointHex, courseEvent, createGameState, advanceBatch, TICKS_PER_BATCH } from "./engine";
 import { replayRun } from "./replay";
 
 describe("Signal Run golden vectors", () => {
@@ -20,6 +20,20 @@ describe("Signal Run golden vectors", () => {
       expect(state.collisions).toBe(vector.expected.collisions);
       expect(checkpointHex(state)).toBe(vector.expected.checkpoint);
     });
+  }
+});
+
+it("course events always leave a safe lane within two moves", () => {
+  for (let seed = 0; seed < 32; seed += 1) {
+    for (let index = 0; index < 100; index += 1) {
+      const event = courseEvent(BigInt(seed), index);
+      const safeLanes = [0, 1, 2].filter((lane) => (event.obstacleMask & (1 << lane)) === 0);
+      expect(safeLanes.length).toBeGreaterThan(0);
+      expect(safeLanes).toContain(event.orbLane);
+      for (const startLane of [0, 1, 2]) {
+        expect(Math.min(...safeLanes.map((lane) => Math.abs(lane - startLane)))).toBeLessThanOrEqual(2);
+      }
+    }
   }
 });
 

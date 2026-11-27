@@ -22,7 +22,7 @@ import {
 } from "@/lib/chain/run-client";
 import { sessionTargetProgram, useSkillSession } from "@/lib/chain/session";
 import { publicConfig } from "@/lib/config";
-import { formatCountdown, formatUsdc, shortAddress } from "@/lib/format";
+import { cupWindowStatus, formatCupWindow, formatUsdc, shortAddress } from "@/lib/format";
 
 const PRACTICE_SEED = 0x5eed_c0de_2026n;
 
@@ -33,6 +33,7 @@ function classifyFailure(message: string): StateKind | null {
   if (value.includes("session")) return "session-expired";
   if (value.includes("er") || value.includes("ephemeral")) return "er-unavailable";
   if (value.includes("vrf") || value.includes("seed")) return "vrf-pending";
+  if (value.includes("window") && (value.includes("closed") || value.includes("ended"))) return "cup-ended";
   if (value.includes("closed") || value.includes("ended")) return "cup-closed";
   if (value.includes("attempt")) return "abandoned-run";
   return null;
@@ -56,7 +57,7 @@ export default function PlayPage() {
   const [busy, setBusy] = useState(false);
   const [runNumber, setRunNumber] = useState(1);
   const [cup, setCup] = useState<CupView | null>(null);
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1_000));
   const [rankDelta, setRankDelta] = useState<number | null>(null);
   const [towerPosition, setTowerPosition] = useState<number | null>(null);
   const rankBaselineRef = useRef(0);
@@ -184,6 +185,9 @@ export default function PlayPage() {
     setStatus({ stage: "checking", message: "Ready to verify" });
   };
 
+  const cupWindow = cup ? cupWindowStatus(cup.state, cup.endsAt, now) : null;
+  const cupWindowEnded = cupWindow === "ended";
+
   return (
     <>
       <Marquee />
@@ -213,7 +217,7 @@ export default function PlayPage() {
                 <dl className="slip-table">
                   <dt>Sponsor purse</dt><dd>{formatUsdc(cup.prizeTotal)} USDC</dd>
                   <dt>Course</dt><dd>{cup.courseState}</dd>
-                  <dt>Closes</dt><dd>{formatCountdown(cup.endsAt - now)}</dd>
+                  <dt>Window</dt><dd>{formatCupWindow(cup.state, cup.endsAt, now)}</dd>
                   <dt>Attempts left</dt>
                   <dd>{wallet.publicKey ? `${Math.max(0, 3 - (cup.player?.attempts ?? 0))} / 3` : "Connect wallet"}</dd>
                   <dt>Session</dt>
@@ -231,6 +235,7 @@ export default function PlayPage() {
                   onAction={failureKind === "session-expired" ? () => void refreshSession() : failureKind === "er-unavailable" || failureKind === "abandoned-run" ? startPractice : undefined}
                 />
               ) : null}
+              {cupWindowEnded ? <StatePanels kind="cup-ended" /> : null}
               {wallet.publicKey && abandonedWallet === wallet.publicKey.toBase58() && abandonedAttempts.length > 0 ? (
                 <StatePanels kind="abandoned-run" actionLabel="Practice instead" onAction={startPractice} />
               ) : null}
@@ -243,7 +248,7 @@ export default function PlayPage() {
                 <button
                   className="button button-primary"
                   type="button"
-                  disabled={busy || !wallet.publicKey || !cup || cup.state !== "open"}
+                  disabled={busy || !wallet.publicKey || !cup || cup.state !== "open" || cupWindowEnded}
                   onClick={() => void startVerified()}
                 >
                   {busy ? "Preparing verified run…" : "Start verified run"}

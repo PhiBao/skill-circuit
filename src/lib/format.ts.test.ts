@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCountdown, formatCupWindow, formatUsdc, shortAddress } from "./format";
+import { cupWindowStatus, formatCountdown, formatCupWindow, formatUsdc, shortAddress } from "./format";
 
 describe("format", () => {
   it("formats USDC base units", () => {
@@ -15,7 +15,8 @@ describe("format", () => {
 
   it("labels cup windows without 'Closes CLOSED'", () => {
     expect(formatCupWindow("open", 3_700, 100)).toBe("Closes 01:00:00");
-    expect(formatCupWindow("open", 100, 100)).toBe("Cup closed");
+    expect(cupWindowStatus("open", 100, 100)).toBe("ended");
+    expect(formatCupWindow("open", 100, 100)).toBe("Cup window ended");
     expect(formatCupWindow("closed", 3_700, 100)).toBe("Cup closed");
     expect(formatCupWindow("funded", 3_700, 100)).toBe("Cup funded");
     expect(formatCupWindow("funded", 100, 100)).toBe("Cup funded");

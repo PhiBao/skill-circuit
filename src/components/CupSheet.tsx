@@ -4,7 +4,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useEffect, useState } from "react";
 import { fetchCupView, type CupView } from "@/lib/chain/cup-client";
 import { useCupStatus } from "@/components/CupStatusContext";
-import { formatCountdown, formatUsdc, shortAddress } from "@/lib/format";
+import { cupWindowStatus, formatCountdown, formatUsdc, shortAddress } from "@/lib/format";
 import { TimingTower } from "@/components/TimingTower";
 import { StatePanels } from "@/components/StatePanels";
 import { publicConfig } from "@/lib/config";
@@ -74,19 +74,27 @@ export function CupLobby() {
   const attemptsLeft = Math.max(0, 3 - (cup.player?.attempts ?? 0));
   const campaignTitle = cup.metadata?.title ?? "Signal Run cup";
   const sponsorLabel = cup.metadata?.sponsorName ?? shortAddress(cup.sponsor);
+  const windowStatus = cupWindowStatus(cup.state, cup.endsAt, now);
+  const windowEnded = windowStatus === "ended";
+  const cupUnavailable = windowStatus === "closed" || windowEnded;
+  const stateLabel = windowEnded ? "WINDOW ENDED" : cup.state;
 
   if (cup.courseState === "pending") {
     return <StatePanels kind="vrf-pending" actionLabel="Check again" href="/" />;
   }
-  if (cup.state === "closed") {
+  if (cupUnavailable) {
     return (
       <>
-        <StatePanels kind={cup.rows.length === 0 ? "no-qualifiers" : "cup-closed"} actionLabel="View portable rank" href="/rank" />
+        <StatePanels
+          kind={windowEnded ? "cup-ended" : cup.rows.length === 0 ? "no-qualifiers" : "cup-closed"}
+          actionLabel="View portable rank"
+          href="/rank"
+        />
         <div className="cup-layout">
           <section className="panel cup-sheet" aria-labelledby="cup-title">
             <div className="panel-head">
               <h2 className="panel-title" id="cup-title">Sponsor purse</h2>
-              <span className="network-tag">{cup.state}</span>
+              <span className="network-tag">{stateLabel}</span>
             </div>
             <div className="panel-body">
               <p className="cup-campaign-title">{campaignTitle}</p>
@@ -101,7 +109,7 @@ export function CupLobby() {
               <dl className="slip-table">
                 <dt>Vault balance</dt><dd>{formatUsdc(cup.vaultBalance)} USDC</dd>
                 <dt>Course</dt><dd>{cup.courseState}</dd>
-                <dt>Closes</dt><dd>{formatCountdown(cup.endsAt - now)}</dd>
+                <dt>Window</dt><dd>{windowEnded ? "WINDOW ENDED" : "CLOSED"}</dd>
               </dl>
             </div>
           </section>
@@ -116,7 +124,7 @@ export function CupLobby() {
       <section className="panel cup-sheet" aria-labelledby="cup-title">
         <div className="panel-head">
           <h2 className="panel-title" id="cup-title">Sponsor purse</h2>
-          <span className="network-tag">{cup.state}</span>
+          <span className="network-tag">{stateLabel}</span>
         </div>
         <div className="panel-body">
           <p className="cup-campaign-title">{campaignTitle}</p>

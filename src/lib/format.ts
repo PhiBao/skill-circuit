@@ -17,10 +17,16 @@ export function formatCountdown(seconds: number) {
   return days > 0 ? `${days}d ${clock}` : clock;
 }
 
+export function cupWindowStatus(state: string, endsAt: number, now: number) {
+  if (state === "closed") return "closed";
+  if (state === "open" && endsAt <= now) return "ended";
+  return state;
+}
+
 export function formatCupWindow(state: string, endsAt: number, now: number) {
-  if (state === "open") {
-    return endsAt > now ? `Closes ${formatCountdown(endsAt - now)}` : "Cup closed";
-  }
-  if (state === "closed") return "Cup closed";
-  return `Cup ${state}`;
+  const status = cupWindowStatus(state, endsAt, now);
+  if (status === "open") return `Closes ${formatCountdown(endsAt - now)}`;
+  if (status === "ended") return "Cup window ended";
+  if (status === "closed") return "Cup closed";
+  return `Cup ${status}`;
 }

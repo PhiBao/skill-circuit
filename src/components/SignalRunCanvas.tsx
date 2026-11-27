@@ -5,6 +5,7 @@ import {
   advanceTick,
   courseEvent,
   createGameState,
+  EVENT_EVERY_TICKS,
   hasObstacle,
   MAX_TICKS,
   TICKS_PER_BATCH,
@@ -501,6 +502,10 @@ export function SignalRunCanvas({
   };
 
   const secondsLeft = Math.max(0, Math.ceil((MAX_TICKS - liveState.tick) / 10));
+  const incomingLane = mode === "practice"
+    ? courseEvent(seed, Math.floor(liveState.tick / EVENT_EVERY_TICKS)).orbLane
+    : null;
+  const incomingLabel = incomingLane === null ? null : ["LEFT", "CENTER", "RIGHT"][incomingLane];
   const pbDelta = pbBaseline > 0
     ? liveState.score - pbBaseline
     : null;
@@ -543,6 +548,12 @@ export function SignalRunCanvas({
           )}
         </div>
       </div>
+      {incomingLabel ? (
+        <div className="practice-cue" data-incoming-lane={incomingLabel.toLowerCase()} aria-label={`Next safe lane ${incomingLabel}`}>
+          <span>Next safe lane</span>
+          <strong>{incomingLabel}</strong>
+        </div>
+      ) : null}
       <div className="feedback-strip" aria-label="Feedback settings">
         <button
           type="button"
@@ -705,10 +716,10 @@ function drawCourse(
   context.textAlign = "left";
   context.fillText("HIT LINE", padding + 4, hitY - 8);
 
-  const eventIndex = Math.floor(state.tick / 6) + 1;
+  const eventIndex = Math.floor(state.tick / EVENT_EVERY_TICKS);
   if (eventIndex < 100 && phase !== "finished") {
     const event = courseEvent(seed, eventIndex);
-    const progress = ((state.tick % 6) + tickProgress) / 6;
+    const progress = ((state.tick % EVENT_EVERY_TICKS) + tickProgress) / EVENT_EVERY_TICKS;
     const eventY = -blockHeight + progress * (hitY + blockHeight);
     const pulse = feel.reducedMotion ? 1 : 1 + Math.sin(progress * Math.PI) * 0.12;
     for (let lane = 0; lane < 3; lane += 1) {
