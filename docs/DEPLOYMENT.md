@@ -4,8 +4,8 @@
 
 - Project: `kiters-projects-e9e82f9c/skill-circuit-christmas`
 - Production alias: https://skill-circuit-christmas.vercel.app
-- Deployment URL: https://skill-circuit-christmas-eiuvjcw9i-kiters-projects-e9e82f9c.vercel.app
-- Deployment ID: `dpl_DHB4GhfqQmSgiX6w1YspPozetxm6`
+- Deployment URL: https://skill-circuit-christmas-hendez5e3-kiters-projects-e9e82f9c.vercel.app
+- Deployment ID: `dpl_6odt5rZWHePnVpiCAZuH5ZfUpDDu`
 - Framework: Next.js 16 App Router, Node 24, `pnpm build`
 - No static export: `/proof/[run]` and `/rank/[wallet]` remain dynamic shareable URLs.
 - No API routes and no server secrets.
@@ -29,8 +29,9 @@ The public variables in `.env.example` have safe defaults in `src/lib/config.ts`
 
 | Check | Result |
 | --- | --- |
-| Christmas Cup `DRmw1X3kWaiRwNjqZX1JtAnoFtjRAfLaHKnCReW8UXUw` | Pass — North Pole Circuit is VRF-seeded, funded with 5 devnet USDC, open through 2026-12-25 23:59:59 UTC, and resolves its signed campaign Memo |
+| Christmas Cup `DRmw1X3kWaiRwNjqZX1JtAnoFtjRAfLaHKnCReW8UXUw` | Pass — live North Pole Circuit is VRF-seeded, funded with 5 devnet USDC, open through 2026-12-25 23:59:59 UTC, and resolves its signed campaign Memo |
 | Public GitHub repo | Pass — https://github.com/PhiBao/skill-circuit |
+| Christmas domain | Pass — https://skill-circuit-christmas.vercel.app returns HTTP 200 without Vercel SSO and serves North Pole Circuit |
 | Sponsor campaign form | Pass — title, sponsor name, optional URL, and campaign line render on the live sponsor sheet |
 | Proof regression | Pass — live proof still recomputes score 2425 with HASH MATCH; rank card still downloads as a 1200×630 PNG |
 | Next-run return card | Pass — live rank shows Builder Sprint Cup, 3 recorded attempts left, countdown, score target, and `/play` action with no mobile overflow or browser errors |

@@ -305,6 +305,8 @@ Founder-led player/sponsor validation and Gate 3 approval remain the dominant ga
 
 Date: 2026-11-27
 
+Deployment: `dpl_6odt5rZWHePnVpiCAZuH5ZfUpDDu` → https://skill-circuit-christmas.vercel.app
+
 ### What changed
 
 - Renamed the Vercel project to `skill-circuit-christmas` and assigned the public alias `https://skill-circuit-christmas.vercel.app`.
@@ -318,6 +320,8 @@ Date: 2026-11-27
 **Fact:** Christmas Cup transactions: create `46o65Z5W1bnsfqnicqCMieg9qc9nS4LmLvQeHDxDMn78xL21CC1KxSoVmEK3rjYDaKTiGmBx2DAzT5vnVeQFbPr8`, VRF request `5Go63UYbeqQXFg7rqKhht1W376WupSDwBgu4Q8GFq2Zgqm9XLEvWDeqtr9UrcDMvAVHgGc5ynJUDPiLiBSK1SjSN`, fund `51T9E5Mpj7LdhAocRu449Ld2Z7bWVyxqxrGoPsD4x8WRNgfPcHWuemhM3CdoG4vfEqshPN7Cn1V4Ah7MwyZHDAXJ`, open `qf5r5Niqmkq9oDwW7LT13FFu5oAsNRvAh2UzQgPYg5buLgr4mMTJs7KmnTxJyLGF9tWGKsNjQApmrQ7J7K6PgLx`.
 
 **Fact:** The program, rules, proof Run, rank data, and settlement path are unchanged. The new Cup uses the same deployed program and VRF queue.
+
+**Fact:** The public Christmas domain returns HTTP 200 without SSO, renders North Pole Circuit as open and funded with a real countdown, links to the Christmas domain, and preserves the existing proof score 2425 with HASH MATCH.
 
 ### Unverified by a person
 
